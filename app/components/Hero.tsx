@@ -1,11 +1,16 @@
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-10 text-center text-[#333333]">
+    <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center text-[#333333] md:py-16">
+      <img
+        src="https://ik.imagekit.io/adochaure/2.png"
+        alt="PIX"
+        className="pixel-rotate mb-6 h-48 w-48 rounded-full border-l border-r border-[color:var(--app-border)] object-contain md:h-56 md:w-56"
+      />
       <h1 className="text-4xl font-bold md:text-6xl">
         PIX - pixel icons library
       </h1>
-      <p className="mt-4 w-full   text-balance text-lg leading-8 text-[#333333] sm:max-w-2xl sm:px-0 md:max-w-3xl">
-        A pixel-perfect library of 16×16 and 24×24 icons, built for your next
+      <p className="mt-4 w-full text-balance text-lg leading-8 text-[#333333] sm:max-w-2xl sm:px-0 md:max-w-3xl">
+        A pixel-perfect library of 16x16 and 24x24 icons, built for your next
         web, app, or product. Customize, animate, and export as GIFs.
       </p>
 

@@ -17,7 +17,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={GeistPixelSquare.className}>
       <body>
-        <main className="mx-auto min-h-screen max-w-6xl bg-[#fafaf0] text-black md:border-x border-[color:var(--app-border)]">
+        <main className="mx-auto flex min-h-screen max-w-6xl flex-col bg-[#fafaf0] text-black md:border-x border-[color:var(--app-border)]">
           {children}
         </main>
       </body>

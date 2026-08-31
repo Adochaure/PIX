@@ -20,3 +20,16 @@ body {
   background: var(--app-bg);
   color: var(--app-text);
 }
+
+@keyframes pixel-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pixel-rotate {
+  animation: pixel-rotate 8s linear infinite;
+}
