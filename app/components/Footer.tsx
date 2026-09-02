@@ -87,7 +87,7 @@ export default function Footer() {
           </div>
 
           <div className="border-t border-[color:var(--app-border)] pt-4 text-center text-sm text-black/60">
-            Made with thought by Ado
+            Made with thought by Ado 👾
           </div>
         </div>
       </div>

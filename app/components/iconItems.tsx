@@ -2,51 +2,63 @@ import type { IconGifGridItem } from "./Grid_icon";
 
 const iconItems: IconGifGridItem[] = [
   {
-    id: "spark",
-    label: "Spark",
+    id: "Search",
+    label: "Search",
     svg: (
-      <svg viewBox="0 0 24 24" className="h-full w-full" fill="none" aria-hidden="true">
-        <path
-          d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"
-          fill="currentColor"
-        />
-      </svg>
+     
+<svg
+xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 16 16"
+shape-rendering="crispEdges">
+
+<rect x="6" y="3" width="1" height="1" fill="#000000"/><rect x="7" y="3" width="1" height="1" fill="#000000"/><rect x="8" y="3" width="1" height="1" fill="#000000"/><rect x="4" y="4" width="1" height="1" fill="#808080"/><rect x="5" y="4" width="1" height="1" fill="#000000"/><rect x="6" y="4" width="1" height="1" fill="#808080"/><rect x="8" y="4" width="1" height="1" fill="#808080"/><rect x="9" y="4" width="1" height="1" fill="#000000"/><rect x="10" y="4" width="1" height="1" fill="#808080"/><rect x="4" y="5" width="1" height="1" fill="#000000"/><rect x="10" y="5" width="1" height="1" fill="#000000"/><rect x="3" y="6" width="1" height="1" fill="#000000"/><rect x="4" y="6" width="1" height="1" fill="#808080"/><rect x="10" y="6" width="1" height="1" fill="#808080"/><rect x="11" y="6" width="1" height="1" fill="#000000"/><rect x="3" y="7" width="1" height="1" fill="#000000"/><rect x="11" y="7" width="1" height="1" fill="#000000"/><rect x="3" y="8" width="1" height="1" fill="#000000"/><rect x="4" y="8" width="1" height="1" fill="#808080"/><rect x="10" y="8" width="1" height="1" fill="#808080"/><rect x="11" y="8" width="1" height="1" fill="#000000"/><rect x="4" y="9" width="1" height="1" fill="#000000"/><rect x="10" y="9" width="1" height="1" fill="#000000"/><rect x="4" y="10" width="1" height="1" fill="#808080"/><rect x="5" y="10" width="1" height="1" fill="#000000"/><rect x="6" y="10" width="1" height="1" fill="#808080"/><rect x="8" y="10" width="1" height="1" fill="#808080"/><rect x="9" y="10" width="1" height="1" fill="#000000"/><rect x="10" y="10" width="1" height="1" fill="#808080"/><rect x="11" y="10" width="1" height="1" fill="#000000"/><rect x="6" y="11" width="1" height="1" fill="#000000"/><rect x="7" y="11" width="1" height="1" fill="#000000"/><rect x="8" y="11" width="1" height="1" fill="#000000"/><rect x="10" y="11" width="1" height="1" fill="#000000"/><rect x="11" y="11" width="1" height="1" fill="#808080"/><rect x="12" y="11" width="1" height="1" fill="#000000"/><rect x="11" y="12" width="1" height="1" fill="#000000"/><rect x="12" y="12" width="1" height="1" fill="#808080"/><rect x="13" y="12" width="1" height="1" fill="#000000"/><rect x="12" y="13" width="1" height="1" fill="#000000"/><rect x="13" y="13" width="1" height="1" fill="#808080"/>
+
+</svg>
     ),
   },
   {
-    id: "heart",
-    label: "Heart",
+    id: "Message",
+    label: "Message",
     svg: (
-      <svg viewBox="0 0 24 24" className="h-full w-full" fill="none" aria-hidden="true">
-        <path
-          d="M12 21s-7-4.4-9.3-8.5C.7 9 2.5 5.5 6.1 4.8c2-.4 3.7.4 4.9 2 1.2-1.6 2.9-2.4 4.9-2 3.6.7 5.4 4.2 3.4 7.7C19 16.6 12 21 12 21z"
-          fill="currentColor"
-        />
-      </svg>
+      
+<svg
+xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 16 16"
+shape-rendering="crispEdges">
+
+<rect x="4" y="3" width="1" height="1" fill="#000000"/><rect x="5" y="3" width="1" height="1" fill="#000000"/><rect x="6" y="3" width="1" height="1" fill="#000000"/><rect x="7" y="3" width="1" height="1" fill="#000000"/><rect x="8" y="3" width="1" height="1" fill="#000000"/><rect x="9" y="3" width="1" height="1" fill="#000000"/><rect x="10" y="3" width="1" height="1" fill="#000000"/><rect x="11" y="3" width="1" height="1" fill="#000000"/><rect x="3" y="4" width="1" height="1" fill="#000000"/><rect x="4" y="4" width="1" height="1" fill="#808080"/><rect x="11" y="4" width="1" height="1" fill="#808080"/><rect x="12" y="4" width="1" height="1" fill="#000000"/><rect x="3" y="5" width="1" height="1" fill="#000000"/><rect x="12" y="5" width="1" height="1" fill="#000000"/><rect x="3" y="6" width="1" height="1" fill="#000000"/><rect x="12" y="6" width="1" height="1" fill="#000000"/><rect x="3" y="7" width="1" height="1" fill="#000000"/><rect x="12" y="7" width="1" height="1" fill="#000000"/><rect x="3" y="8" width="1" height="1" fill="#000000"/><rect x="12" y="8" width="1" height="1" fill="#000000"/><rect x="3" y="9" width="1" height="1" fill="#000000"/><rect x="4" y="9" width="1" height="1" fill="#808080"/><rect x="11" y="9" width="1" height="1" fill="#808080"/><rect x="12" y="9" width="1" height="1" fill="#000000"/><rect x="4" y="10" width="1" height="1" fill="#000000"/><rect x="5" y="10" width="1" height="1" fill="#000000"/><rect x="6" y="10" width="1" height="1" fill="#000000"/><rect x="7" y="10" width="1" height="1" fill="#000000"/><rect x="11" y="10" width="1" height="1" fill="#000000"/><rect x="8" y="11" width="1" height="1" fill="#000000"/><rect x="9" y="11" width="1" height="1" fill="#808080"/><rect x="10" y="11" width="1" height="1" fill="#000000"/><rect x="9" y="12" width="1" height="1" fill="#000000"/>
+
+</svg>
     ),
   },
   {
-    id: "camera",
-    label: "Camera",
+    id: "repeat",
+    label: "repeat",
     svg: (
-      <svg viewBox="0 0 24 24" className="h-full w-full" fill="none" aria-hidden="true">
-        <path
-          d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
-          fill="currentColor"
-        />
-      </svg>
+     
+<svg
+xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 16 16"
+shape-rendering="crispEdges">
+
+<rect x="7" y="2" width="1" height="1" fill="#000000"/><rect x="8" y="3" width="1" height="1" fill="#000000"/><rect x="4" y="4" width="1" height="1" fill="#000000"/><rect x="5" y="4" width="1" height="1" fill="#000000"/><rect x="6" y="4" width="1" height="1" fill="#000000"/><rect x="7" y="4" width="1" height="1" fill="#000000"/><rect x="8" y="4" width="1" height="1" fill="#808080"/><rect x="9" y="4" width="1" height="1" fill="#000000"/><rect x="11" y="4" width="1" height="1" fill="#000000"/><rect x="4" y="5" width="1" height="1" fill="#000000"/><rect x="8" y="5" width="1" height="1" fill="#000000"/><rect x="11" y="5" width="1" height="1" fill="#000000"/><rect x="4" y="6" width="1" height="1" fill="#000000"/><rect x="7" y="6" width="1" height="1" fill="#000000"/><rect x="11" y="6" width="1" height="1" fill="#000000"/><rect x="4" y="7" width="1" height="1" fill="#000000"/><rect x="11" y="7" width="1" height="1" fill="#000000"/><rect x="4" y="8" width="1" height="1" fill="#000000"/><rect x="11" y="8" width="1" height="1" fill="#000000"/><rect x="4" y="9" width="1" height="1" fill="#000000"/><rect x="8" y="9" width="1" height="1" fill="#000000"/><rect x="11" y="9" width="1" height="1" fill="#000000"/><rect x="4" y="10" width="1" height="1" fill="#000000"/><rect x="7" y="10" width="1" height="1" fill="#000000"/><rect x="11" y="10" width="1" height="1" fill="#000000"/><rect x="4" y="11" width="1" height="1" fill="#000000"/><rect x="6" y="11" width="1" height="1" fill="#000000"/><rect x="7" y="11" width="1" height="1" fill="#808080"/><rect x="8" y="11" width="1" height="1" fill="#000000"/><rect x="9" y="11" width="1" height="1" fill="#000000"/><rect x="10" y="11" width="1" height="1" fill="#000000"/><rect x="11" y="11" width="1" height="1" fill="#000000"/><rect x="7" y="12" width="1" height="1" fill="#000000"/><rect x="8" y="13" width="1" height="1" fill="#000000"/>
+
+</svg>
     ),
   },
   {
     id: "music",
     label: "Music",
     svg: (
-      <svg viewBox="0 0 24 24" className="h-full w-full" fill="none" aria-hidden="true">
-        <path
-          d="M14 3v11.2a3.5 3.5 0 1 1-2-3.2V7.2l8-2V13h-2V4.8L14 6v-3z"
-          fill="currentColor"
-        />
-      </svg>
+      
+<svg
+xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 16 16"
+shape-rendering="crispEdges">
+
+<rect x="5" y="3" width="1" height="1" fill="#000000"/><rect x="6" y="3" width="1" height="1" fill="#000000"/><rect x="7" y="3" width="1" height="1" fill="#000000"/><rect x="8" y="3" width="1" height="1" fill="#000000"/><rect x="9" y="3" width="1" height="1" fill="#000000"/><rect x="4" y="4" width="1" height="1" fill="#000000"/><rect x="10" y="4" width="1" height="1" fill="#000000"/><rect x="4" y="5" width="1" height="1" fill="#000000"/><rect x="11" y="5" width="1" height="1" fill="#000000"/><rect x="4" y="6" width="1" height="1" fill="#000000"/><rect x="6" y="6" width="1" height="1" fill="#808080"/><rect x="7" y="6" width="1" height="1" fill="#808080"/><rect x="8" y="6" width="1" height="1" fill="#808080"/><rect x="9" y="6" width="1" height="1" fill="#808080"/><rect x="11" y="6" width="1" height="1" fill="#000000"/><rect x="4" y="7" width="1" height="1" fill="#000000"/><rect x="11" y="7" width="1" height="1" fill="#000000"/><rect x="4" y="8" width="1" height="1" fill="#000000"/><rect x="6" y="8" width="1" height="1" fill="#808080"/><rect x="7" y="8" width="1" height="1" fill="#808080"/><rect x="8" y="8" width="1" height="1" fill="#808080"/><rect x="9" y="8" width="1" height="1" fill="#808080"/><rect x="11" y="8" width="1" height="1" fill="#000000"/><rect x="4" y="9" width="1" height="1" fill="#000000"/><rect x="11" y="9" width="1" height="1" fill="#000000"/><rect x="4" y="10" width="1" height="1" fill="#000000"/><rect x="6" y="10" width="1" height="1" fill="#808080"/><rect x="7" y="10" width="1" height="1" fill="#808080"/><rect x="8" y="10" width="1" height="1" fill="#808080"/><rect x="9" y="10" width="1" height="1" fill="#808080"/><rect x="11" y="10" width="1" height="1" fill="#000000"/><rect x="4" y="11" width="1" height="1" fill="#000000"/><rect x="11" y="11" width="1" height="1" fill="#000000"/><rect x="5" y="12" width="1" height="1" fill="#000000"/><rect x="6" y="12" width="1" height="1" fill="#000000"/><rect x="7" y="12" width="1" height="1" fill="#000000"/><rect x="8" y="12" width="1" height="1" fill="#000000"/><rect x="9" y="12" width="1" height="1" fill="#000000"/><rect x="10" y="12" width="1" height="1" fill="#000000"/>
+
+</svg>
     ),
   },
 ];

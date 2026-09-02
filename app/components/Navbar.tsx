@@ -53,25 +53,27 @@ export default function Navbar() {
           Menu
         </a>
 
-        {isOpen ? (
-          <div
-            id="mobile-menu"
-            className="absolute left-2 right-2 top-full z-50 mt-2 border border-[color:var(--app-border)] bg-[#fafaf0] shadow-sm md:hidden"
-          >
-            <div className="flex flex-col">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className="border-b border-[color:var(--app-border)] px-4 py-3 text-sm font-medium text-black/80 last:border-b-0"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
+        <div
+          id="mobile-menu"
+          className={`absolute left-2 right-2 top-full z-50 mt-2 origin-top border border-[color:var(--app-border)] bg-[#fafaf0] shadow-sm transition-all duration-300 ease-out md:hidden ${
+            isOpen
+              ? "pointer-events-auto translate-y-0 scale-y-100 opacity-100"
+              : "pointer-events-none -translate-y-2 scale-y-95 opacity-0"
+          }`}
+        >
+          <div className="flex flex-col">
+            {navLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={() => setIsOpen(false)}
+                className="border-b border-[color:var(--app-border)] px-4 py-3 text-sm font-medium text-black/80 last:border-b-0"
+              >
+                {link.label}
+              </a>
+            ))}
           </div>
-        ) : null}
+        </div>
       </nav>
     </header>
   );
