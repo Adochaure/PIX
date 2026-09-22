@@ -53,4 +53,8 @@ export type IconName =
   | "x-icon"
   | "claude"
   | "chatgpt"
-  | "google";
+  | "google"
+  | "Pintrest"
+  | "npm"
+  | "Spotify"
+  | "Instagram";
