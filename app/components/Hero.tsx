@@ -2,7 +2,7 @@ import { Icon } from "./icon-library";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center text-[#333333] md:py-16">
-      <Icon name="github"/>
+      
       <img
         src="https://ik.imagekit.io/adochaure/2.png"
         alt="PIX"

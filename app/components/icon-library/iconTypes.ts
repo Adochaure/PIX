@@ -54,7 +54,9 @@ export type IconName =
   | "claude"
   | "chatgpt"
   | "google"
+  | "github"
   | "Pintrest"
   | "npm"
   | "Spotify"
-  | "Instagram";
+  | "Instagram"
+  | "adobe-premier";
