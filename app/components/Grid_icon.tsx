@@ -6,6 +6,7 @@ import { Icon } from "./icon-library";
 export type IconGifGridItem = {
   id: string;
   label?: string;
+  category?: string;
   svg: ReactNode;
 };
 
@@ -143,12 +144,15 @@ function IconCard({
       tabIndex={0}
       onClick={() => onSelect(item)}
       onKeyDown={handleKeyDown}
-      className="flex aspect-square flex-col items-center justify-center gap-2 border-r border-b border-[color:var(--app-border)] bg-transparent p-2"
+      className="group relative flex aspect-square flex-col items-center justify-center gap-2 border-r border-b border-[color:var(--app-border)] bg-transparent p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black"
       aria-label={`Open ${item.label ?? item.id} options`}
     >
       <div className="flex h-18 w-18 items-center justify-center sm:h-24 sm:w-24">
         {item.svg}
       </div>
+      <span className="pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 truncate bg-[#2d2d2d] px-2 py-1 text-center text-xs text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        {item.label ?? item.id}
+      </span>
     </div>
   );
 }

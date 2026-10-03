@@ -1,5 +1,10 @@
 import { Icon } from "./icon-library";
-export default function Home() {
+type HeroProps = {
+  query: string;
+  onQueryChange: (query: string) => void;
+};
+
+export default function Hero({ query, onQueryChange }: HeroProps) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center text-[#333333] md:py-16">
       
@@ -12,11 +17,11 @@ export default function Home() {
         PIX - pixel icons library
       </h1>
       <p className="mt-4 w-full text-balance text-lg leading-8 text-[#333333] sm:max-w-2xl sm:px-0 md:max-w-3xl">
-        A pixel-perfect library of 16x16 and 24x24 icons, built for your next
+        A pixel-perfect library of 24x24 and 48x48 icons, built for your next
         web, app, or product. Customize, animate, and export as GIFs.
       </p>
 
-      <form className="mt-8 flex w-full max-w-xl flex-col gap-3 px-2 sm:flex-row sm:px-0">
+      <form className="mt-8 flex w-full max-w-xl flex-col gap-3 px-2 sm:flex-row sm:px-0" onSubmit={(event) => event.preventDefault()}>
   <div className="w-full border border-[color:var(--app-border)] bg-white p-1">
   <div className="relative px-1">
     <Icon
@@ -25,6 +30,8 @@ export default function Home() {
     />
     <input
       type="search"
+      value={query}
+      onChange={(event) => onQueryChange(event.target.value)}
       placeholder="Search pixelated icons..."
       className="min-h-14 w-full border border-[color:var(--app-border)] bg-white py-3 pl-12 pr-4 text-left text-base text-black outline-none placeholder:text-black/40 focus:border-black sm:min-h-12 sm:py-2.5"
     />

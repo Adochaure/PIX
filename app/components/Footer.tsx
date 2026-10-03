@@ -10,17 +10,17 @@ const socialLinks = [
   {
     label: "GitHub",
     href: "https://github.com",
-    icon: "c2" as const,
+    icon: "github" as const,
   },
   {
     label: "Pinterest",
     href: "https://pinterest.com",
-    icon: "c3" as const,
+    icon: "Pintrest" as const,
   },
   {
     label: "NPM",
     href: "https://www.npmjs.com",
-    icon: "c6" as const,
+    icon: "npm" as const,
   },
 ];
 
@@ -66,9 +66,14 @@ export default function Footer() {
                     key={link.label}
                     href={link.href}
                     aria-label={link.label}
-                    className="inline-flex h-10 w-10 items-center justify-center border border-[color:var(--app-border)] text-black/80 transition-colors hover:border-black hover:text-black"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-10 w-10 items-center justify-center border border-[color:var(--app-border)] text-black/80 transition-colors rounded-full hover:border-black hover:text-black"
                   >
-                    <Icon name={link.icon} />
+                    <Icon
+                      name={link.icon}
+                      className="flex h-9 w-9 items-center justify-center [&_svg]:h-full [&_svg]:w-full"
+                    />
                   </a>
                 ))}
               </div>
