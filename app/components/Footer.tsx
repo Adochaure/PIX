@@ -72,7 +72,8 @@ export default function Footer() {
                   >
                     <Icon
                       name={link.icon}
-                      className="flex h-9 w-9 items-center justify-center [&_svg]:h-full [&_svg]:w-full"
+                      className="h-9 w-9"
+                      color="#a3d762"
                     />
                   </a>
                 ))}

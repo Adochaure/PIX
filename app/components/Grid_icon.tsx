@@ -167,7 +167,7 @@ function IconModal({
   const iconContainer = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const iconName = item.id.trim();
-  const usageCode = `<Icon name="${iconName}" />`;
+  const usageCode = `<Icon name="${iconName}" className="size-6" />`;
 
   async function copyUsageCode() {
     await navigator.clipboard.writeText(usageCode);
