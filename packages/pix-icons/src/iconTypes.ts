@@ -22,6 +22,7 @@ export type IconName =
   | "char15"
   | "char16"
   | "char18"
+  | "char19"
   | "menu"
   | "close"
   | "left-arrow"
@@ -36,6 +37,7 @@ export type IconName =
   | "link"
   | "home"
   | "dashboard"
+  | "done"
   | "plus"
   | "minus"
   | "edit"
@@ -49,6 +51,7 @@ export type IconName =
   | "add2"
   | "setting"
   | "music-disc"
+  | "verify-badge"
   | "x-icon"
   | "claude"
   | "chatgpt"
@@ -65,4 +68,6 @@ export type IconName =
   | "facebook"
   | "youtube"
   | "telegram"
-  | "blender";
+  | "blender"
+  | "bat"
+  | "peerlist";

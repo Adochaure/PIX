@@ -1,4 +1,4 @@
-import { Icon } from "./icon-library";
+import { Icon } from "pix-icons";
 type HeroProps = {
   query: string;
   onQueryChange: (query: string) => void;

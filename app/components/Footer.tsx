@@ -1,4 +1,4 @@
-import { Icon } from "./icon-library";
+import { Icon } from "pix-icons";
 const footerLinks = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },

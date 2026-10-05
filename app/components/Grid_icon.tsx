@@ -1,14 +1,7 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Icon } from "./icon-library";
-
-export type IconGifGridItem = {
-  id: string;
-  label?: string;
-  category?: string;
-  svg: ReactNode;
-};
+import { useRef, useState, type KeyboardEvent } from "react";
+import { Icon, type IconGifGridItem } from "pix-icons";
 
 type IconGifGridProps = {
   items: IconGifGridItem[];
@@ -194,10 +187,10 @@ function IconModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--app-border)] bg-[var(--app-bg)] text-sm hover:bg-black hover:text-white [&>span>svg]:h-4 [&>span>svg]:w-4"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--app-border)] bg-[var(--app-bg)] p-0 text-sm leading-none hover:bg-[#aee16c] hover:text-white [&>span]:flex [&>span]:items-center [&>span]:justify-center [&>span>svg]:block [&>span>svg]:h-4 [&>span>svg]:w-4"
           aria-label="Close icon options"
         >
-          <Icon name="close" />
+          <Icon name="close" className="h-4 w-4 shrink-0" />
         </button>
         <p className="mb-4 pr-8 text-sm font-medium">{item.label ?? item.id}</p>
         <div className="grid justify-start gap-3 sm:grid-cols-[auto_auto] sm:items-center">
@@ -218,11 +211,11 @@ function IconModal({
           <button
             type="button"
             onClick={copyUsageCode}
-            className="mr-2 flex h-8 w-8 shrink-0 items-center justify-center border border-white/40 bg-white text-white hover:bg-[#aee16c] hover:text-white [&>span>svg]:h-4 [&>span>svg]:w-4"
+            className="mr-2 flex h-8 w-8 shrink-0 items-center justify-center border border-white/40 bg-white p-0 text-black leading-none hover:bg-[#aee16c] hover:text-black [&>span]:flex [&>span]:items-center [&>span]:justify-center [&>span>svg]:block [&>span>svg]:h-4 [&>span>svg]:w-4"
             title="Copy usage code"
             aria-label="Copy usage code"
           >
-            {copied ? "copied" : <Icon name="copy" />}
+            {copied ? <Icon name="done" className="h-4 w-4 shrink-0"/>  : <Icon name="copy" className="h-4 w-4 shrink-0" />}
           </button>
         </div>
       </div>

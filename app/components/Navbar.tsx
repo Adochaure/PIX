@@ -4,6 +4,7 @@ import { useState } from "react";
 
 const navLinks = [
   { label: "Home", href: "/" },
+  { label: "Docs", href: "/docs" },
   { label: "About", href: "/about" },
   { label: "Work", href: "/work" },
   { label: "Contact", href: "/contact" },

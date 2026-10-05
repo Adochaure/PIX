@@ -1,4 +1,4 @@
-import type { IconGifGridItem } from "../Grid_icon";
+import type { IconGifGridItem } from "../types";
 
 export const communicationIcons: IconGifGridItem[] = [
 {
@@ -32,4 +32,3 @@ shapeRendering="crispEdges">
     ),
   },
 ];
-

@@ -1,4 +1,4 @@
-import { iconRegistry } from "./icon-library/iconRegistry";
+import { iconRegistry } from "pix-icons";
 
 const iconItems = iconRegistry;
 

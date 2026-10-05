@@ -1,5 +1,4 @@
 import { Children, cloneElement, isValidElement } from "react";
-import type { ReactElement } from "react";
 import type { IconName } from "./iconTypes";
 import { iconRegistry } from "./iconRegistry";
 
