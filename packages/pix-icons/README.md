@@ -1,11 +1,11 @@
-# pix-icons
+# pix-icons-lib
 
 A React icon library with customizable size and color.
 
 ## Install
 
 ```bash
-npm install pix-icons
+npm install pix-icons-lib
 ```
 
 React 18 or newer is required. With Next.js App Router, use the component from a client component:
@@ -13,7 +13,7 @@ React 18 or newer is required. With Next.js App Router, use the component from a
 ```tsx
 "use client";
 
-import { Icon } from "pix-icons";
+import { Icon } from "pix-icons-lib";
 
 export function Example() {
   return <Icon name="github" className="size-8" color="#7c3aed" />;

@@ -1,5 +1,5 @@
 {
-  "name": "pix-icons",
+  "name": "pix-icons-lib",
   "version": "0.1.0",
   "description": "A React icon library with customizable size and color.",
   "type": "commonjs",
