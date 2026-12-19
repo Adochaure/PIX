@@ -6,7 +6,6 @@
     "jsx": "react-jsx",
     "strict": true,
     "declaration": true,
-    "declarationMap": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "outDir": "dist",

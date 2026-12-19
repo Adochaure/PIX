@@ -1,59 +1,40 @@
-import { Children, cloneElement, isValidElement } from "react";
+import type { CSSProperties } from "react";
 import type { IconName } from "./iconTypes";
-import { iconRegistry } from "./iconRegistry";
+import { iconRegistry, filledAliases } from "./iconRegistry";
+import { selectArtwork } from "./icons_asset/iconFactory";
+import type { IconVariant } from "./types";
 
-type SvgChildProps = {
-  fill?: string;
-  color?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
-};
-
-function applyColor(node: React.ReactNode, color: string): React.ReactNode {
-  if (!isValidElement<SvgChildProps>(node)) return node;
-
-  const children = Children.map(node.props.children, (child) =>
-    applyColor(child, color),
-  );
-
-  return cloneElement(node, {
-    fill: color,
-    color,
-    style: { ...node.props.style, fill: color, color },
-    children,
-  });
-}
+const byName = new Map(iconRegistry.map(item => [item.id, item]));
 
 type IconProps = {
   name: IconName;
+  variant?: IconVariant;
+  animated?: boolean;
   occurrence?: number;
   className?: string;
   color?: string;
+  faceColor?: string;
 };
 
 export default function Icon({
   name,
+  variant,
+  animated = true,
   occurrence = 0,
   className = "size-6",
   color,
+  faceColor,
 }: IconProps) {
-  const matchingIcons = iconRegistry.filter((icon) => icon.id === name);
-  const icon = matchingIcons[occurrence];
+  const base = filledAliases.get(name);
+  const icon = byName.get(base ?? name);
+  if (!icon || occurrence !== 0) return null;
 
-  if (!icon) {
-    return null;
-  }
-
-  const svg = color ? applyColor(icon.svg, color) : icon.svg;
-
+  const style = { color, "--pix-ink": color, "--avatar-ink": color, "--avatar-face": faceColor } as CSSProperties;
+  const selected = base ? "solid" : variant ?? (icon.colorSvg && !color && !faceColor ? "color" : "mono");
   return (
-    <span
-      className={`inline-flex shrink-0 ${className}`}
-      style={color ? { color } : undefined}
-      aria-label={icon.label}
-      role="img"
-    >
-      {svg}
+    <span className={`inline-flex shrink-0 ${className}`} style={style}
+      aria-label={name} role="img">
+      {selectArtwork(icon, selected, animated)}
     </span>
   );
 }

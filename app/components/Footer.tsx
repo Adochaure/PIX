@@ -1,90 +1,48 @@
-import { Icon } from "pix-icons";
-const footerLinks = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Work", href: "/work" },
-  { label: "Contact", href: "/contact" },
-];
+import Image from "next/image";
+import { Icon } from "pix-icons-lib";
+import Link from "next/link";
 
 const socialLinks = [
-  {
-    label: "GitHub",
-    href: "https://github.com",
-    icon: "github" as const,
-  },
-  {
-    label: "Pinterest",
-    href: "https://pinterest.com",
-    icon: "Pintrest" as const,
-  },
-  {
-    label: "NPM",
-    href: "https://www.npmjs.com",
-    icon: "npm" as const,
-  },
+  { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/adochaure1", icon: "buy-me-a-coffee" as const },
+  { label: "npm", href: "https://www.npmjs.com/package/pix-icons-lib", icon: "npm-square" as const },
+  { label: "Star repo on GitHub", href: "https://github.com/Adochaure/PIX", icon: "github" as const },
 ];
+
+const boxClass = "grid size-16 shrink-0 place-items-center border-r border-[var(--app-border)] transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] lg:size-20";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[color:var(--app-border)] bg-[#fafaf0]">
-      <div className="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-row items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:gap-3">
-              <img
-                src="https://ik.imagekit.io/adochaure/2.png"
-                alt="PIX"
-                className="h-28 w-28 shrink-0 border border-[color:var(--app-border)] object-cover sm:h-32 sm:w-32 md:h-44 md:w-44"
-              />
-
-              <div className="min-w-0 flex-1">
-                <p className="text-xs uppercase tracking-[0.2em] text-black/50">
-                  PIX
-                </p>
-                <p className="mt-2 text-2xl font-bold leading-none text-black sm:text-4xl md:text-5xl">
-                  Icon library
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-end gap-3">
-              <div className="flex flex-col items-end gap-4 text-right">
-                {footerLinks.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    className="text-sm font-medium text-black/70 transition-colors hover:text-black"
-                  >
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-3 justify-end">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    aria-label={link.label}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-10 w-10 items-center justify-center border border-[color:var(--app-border)] text-black/80 transition-colors rounded-full hover:border-black hover:text-black"
-                  >
-                    <Icon
-                      name={link.icon}
-                      className="h-9 w-9"
-                      color="#a3d762"
-                    />
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-[color:var(--app-border)] pt-4 text-center text-sm text-black/60">
-            Made with thought by Ado 👾
+    <footer className="mt-auto border-t-1 border-[var(--app-border)] bg-[var(--app-bg)] font-display text-black">
+      <div className="flex flex-wrap items-stretch justify-center border-b border-[var(--app-border)] lg:flex-nowrap lg:justify-start">
+        <Link href="/" aria-label="PIX home" className={`${boxClass} footer-logo`}>
+          <Image unoptimized src="https://ik.imagekit.io/adochaure/1.png" alt="" width={80} height={80} className="size-full object-cover" />
+        </Link>
+        {socialLinks.map(({ label, href, icon }) => (
+          <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className={boxClass}>
+            <Icon name={icon} animated={false} className="size-11 lg:size-10" />
+          </a>
+        ))}
+        <div className="order-2 flex basis-full justify-center border-t border-[var(--app-border)] lg:order-none lg:mx-0 lg:min-w-0 lg:flex-1 lg:basis-auto lg:border-0">
+          <div className="flex w-full flex-col border-x border-[var(--app-border)] bg-[var(--accent)] text-center">
+            <a href="mailto:adityachaure6868@gmail.com" className="flex min-h-12 items-center justify-center gap-2 border-b border-[var(--app-border)] bg-[#e8f8d2] px-3 text-sm hover:underline lg:min-h-10 lg:text-base">
+              Have a query or want more icons? Email me
+              <span className="inline-flex animate-bounce"><Icon name="arrow-up-right" animated={false} className="size-4" /></span>
+            </a>
+            <p className="flex min-h-12 items-center justify-center gap-2 px-3 py-2 text-xs lg:text-sm">
+              Made by Aditya Chaure aka Ado <Icon name="planet-earth" animated={false} className="size-4 shrink-0" />
+            </p>
           </div>
         </div>
+        <nav aria-label="Footer links" className="order-1 flex max-w-full shrink-0 justify-center max-lg:basis-full max-lg:[&>*]:w-[min(4rem,16.666vw)] lg:order-none">
+          <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center border border-r-0 border-[var(--app-border)] lg:hidden"><Icon name="planet-neptune" animated={false} className="size-6" /></span>
+          <Link href="/" className={`${boxClass} border-l text-xs lg:text-sm`}>Icons</Link>
+          <Link href="/docs" className={`${boxClass} border-l-0 border-t lg:border-t-0 text-xs lg:text-sm`}>Docs</Link>
+          <a href="https://github.com/Adochaure/PIX/blob/main/LICENSE" target="_blank" rel="noreferrer" className={`${boxClass} border-l-0 border-t lg:border-t-0 text-xs lg:text-sm`}>License</a>
+          <a href="#top" aria-label="Back to top" title="Back to top" className="grid size-16 shrink-0 place-items-center border border-l-0 border-[var(--app-border)] bg-[var(--accent)] transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] lg:size-20">
+          <Icon name="arrow-up" animated={false} className="size-6" />
+          </a>
+          <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center border border-l-0 border-[var(--app-border)] lg:hidden"><Icon name="planet-mars" animated={false} className="size-6" /></span>
+        </nav>
       </div>
     </footer>
   );

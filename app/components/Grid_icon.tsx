@@ -1,12 +1,38 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
-import { Icon, type IconGifGridItem } from "pix-icons";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import CopyButton from "./CopyButton";
+import { haptic } from "./haptics";
+import { Icon, selectArtwork, type IconGifGridItem, type IconVariant } from "pix-icons-lib";
+
+export type GalleryItem = IconGifGridItem & {
+  source: IconGifGridItem;
+  variant: IconVariant;
+  hasMotion: boolean;
+  animated: boolean;
+  stillSvg: IconGifGridItem["svg"];
+  example?: string;
+  ink?: string;
+  faceColor?: string;
+};
 
 type IconGifGridProps = {
-  items: IconGifGridItem[];
+  items: GalleryItem[][];
+  examples: GalleryItem[];
+  previewVariant: (source: IconGifGridItem, sample: GalleryItem, playAll: boolean) => GalleryItem;
+  playAll: boolean;
   className?: string;
 };
+
+function previewStyle({ ink, faceColor }: Pick<GalleryItem, "ink" | "faceColor">): CSSProperties | undefined {
+  if (!ink && !faceColor) return;
+  return {
+    color: ink,
+    "--pix-ink": ink,
+    "--avatar-ink": ink,
+    "--avatar-face": faceColor,
+  } as CSSProperties;
+}
 
 function getSvgMarkup(container: HTMLDivElement | null) {
   const svg = container?.querySelector("svg");
@@ -16,7 +42,12 @@ function getSvgMarkup(container: HTMLDivElement | null) {
   }
 
   const clone = svg.cloneNode(true) as SVGElement;
+  // Carry the example's inherited colors into standalone SVGs and PNGs.
+  if (container?.style.cssText) clone.style.cssText = container.style.cssText;
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  const size = svg.viewBox.baseVal.width;
+  clone.setAttribute("width", String(size));
+  clone.setAttribute("height", String(size));
 
   return new XMLSerializer().serializeToString(clone);
 }
@@ -30,11 +61,12 @@ function downloadFile(content: BlobPart, fileName: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
-function downloadPng(markup: string, fileName: string) {
+function downloadPng(markup: string, fileName: string, fail: () => void) {
   const svgBlob = new Blob([markup], { type: "image/svg+xml" });
   const url = URL.createObjectURL(svgBlob);
   const image = new Image();
 
+  image.onerror = () => { URL.revokeObjectURL(url); fail(); };
   image.onload = () => {
     const canvas = document.createElement("canvas");
     canvas.width = image.naturalWidth || 512;
@@ -42,13 +74,15 @@ function downloadPng(markup: string, fileName: string) {
     const context = canvas.getContext("2d");
 
     if (!context) {
+      fail();
       URL.revokeObjectURL(url);
       return;
     }
 
     context.drawImage(image, 0, 0);
     canvas.toBlob((blob) => {
-      if (blob) {
+      if (!blob) fail();
+      else {
         downloadFile(blob, fileName, "image/png");
       }
       URL.revokeObjectURL(url);
@@ -58,95 +92,79 @@ function downloadPng(markup: string, fileName: string) {
   image.src = url;
 }
 
-function IconActions({
-  item,
-  container,
-}: {
-  item: IconGifGridItem;
-  container: { current: HTMLDivElement | null };
-}) {
-  const [copied, setCopied] = useState(false);
+// Share one viewport observer across the gallery, even with every category open.
+const visibilityHandlers = new Map<Element, (visible: boolean) => void>();
+let viewport: IntersectionObserver | undefined;
 
-  function getMarkup() {
-    return getSvgMarkup(container.current);
-  }
-
-  async function copySvg() {
-    const markup = getMarkup();
-
-    if (!markup) {
-      return;
+function watchTile(node: Element, onChange: (visible: boolean) => void) {
+  viewport ??= new IntersectionObserver(entries => {
+    for (const entry of entries) visibilityHandlers.get(entry.target)?.(entry.isIntersecting);
+  });
+  visibilityHandlers.set(node, onChange);
+  viewport.observe(node);
+  return () => {
+    viewport?.unobserve(node);
+    visibilityHandlers.delete(node);
+    if (!visibilityHandlers.size) {
+      viewport?.disconnect();
+      viewport = undefined;
     }
-
-    await navigator.clipboard.writeText(markup);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1200);
-  }
-
-  function saveSvg() {
-    const markup = getMarkup();
-
-    if (markup) {
-      downloadFile(markup, `${item.id.trim()}.svg`, "image/svg+xml");
-    }
-  }
-
-  function savePng() {
-    const markup = getMarkup();
-
-    if (markup) {
-      downloadPng(markup, `${item.id.trim()}.png`);
-    }
-  }
-
-  const buttonClassName =
-    "w-24 shrink-0 border border-[color:var(--app-border)] bg-[var(--app-bg)] px-2 py-2 text-xs text-black hover:bg-[#2d2d2d] hover:text-white";
-
-  return (
-    <div className="flex w-full flex-row gap-2 sm:flex-col" aria-label={`${item.label ?? item.id} actions`}>
-      <button type="button" className={buttonClassName} onClick={copySvg} title="Copy SVG">
-        {copied ? "Copied" : "Copy SVG"}
-      </button>
-      <button type="button" className={buttonClassName} onClick={saveSvg} title="Download SVG">
-        SVG
-      </button>
-      <button type="button" className={buttonClassName} onClick={savePng} title="Download PNG">
-        PNG
-      </button>
-    </div>
-  );
+  };
 }
 
 function IconCard({
+  playAll,
   item,
   onSelect,
+  compact = false,
+  pressed,
 }: {
-  item: IconGifGridItem;
-  onSelect: (item: IconGifGridItem) => void;
+  item: GalleryItem;
+  playAll: boolean;
+  onSelect: (item: GalleryItem) => void;
+  compact?: boolean;
+  pressed?: boolean;
 }) {
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onSelect(item);
-    }
+  const [playing, setPlaying] = useState(false);
+  const preview = useRef<HTMLSpanElement>(null);
+
+  const [visible, setVisible] = useState(false);
+  const autoPlay = playAll && item.animated;
+  useEffect(() => {
+    const node = preview.current;
+    if (!autoPlay || !node) return;
+    return watchTile(node, setVisible);
+  }, [autoPlay]);
+
+  function previewMotion() {
+    if (!item.animated || autoPlay) return;
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       onClick={() => onSelect(item)}
-      onKeyDown={handleKeyDown}
-      className="group relative flex aspect-square flex-col items-center justify-center gap-2 border-r border-b border-[color:var(--app-border)] bg-transparent p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black"
-      aria-label={`Open ${item.label ?? item.id} options`}
+      onPointerEnter={event => { if (event.pointerType !== "touch") previewMotion(); }}
+      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) previewMotion(); }}
+      onAnimationIteration={autoPlay ? undefined : event => {
+        // The first frame marks the loop boundary. Other frames have staggered starts.
+        if ((event.target as Element).matches(".pix-frame:not(:first-of-type)")) return;
+        if (!event.currentTarget.matches(":hover, :focus-visible")) setPlaying(false);
+      }}
+      className={`group relative flex w-full min-w-0 cursor-pointer flex-col items-center justify-center motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black hover:bg-[#e9f8d8] focus-visible:bg-[#e9f8d8] ${compact ? "h-16 gap-1 px-1" : "aspect-square border-r border-b border-[color:var(--app-border)] bg-white/60 p-2"}`}
+      aria-pressed={pressed}
+      aria-label={compact ? `Preview ${item.example} on icons below` : `Open ${item.label ?? item.id} options`}
     >
-      <div className="flex h-18 w-18 items-center justify-center sm:h-24 sm:w-24">
-        {item.svg}
-      </div>
-      <span className="pointer-events-none absolute inset-x-1 bottom-1 translate-y-1 truncate bg-[#2d2d2d] px-2 py-1 text-center text-xs text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-        {item.label ?? item.id}
+      <span aria-hidden="true" ref={preview} style={previewStyle(item)}
+        className={`max-w-full transition-opacity duration-100 ease-out group-active:opacity-70 [&>svg]:size-full ${compact ? "size-7" : "size-10 sm:size-12"}`}>
+        {(autoPlay ? visible : playing && item.animated) ? item.svg : item.stillSvg}
       </span>
-    </div>
+      <span className={compact ? "w-full truncate text-center text-[0.65rem] leading-tight font-medium" : "pointer-events-none absolute inset-x-1 bottom-1 flex justify-center gap-1 bg-[#2d2d2d] px-1 py-0.5 text-center text-caption font-medium text-white opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"}>
+        <span className={compact ? "truncate" : "truncate"}>{item.example ?? item.id}</span>
+        {!item.example && item.variant === "solid" && <span className="shrink-0 text-[#aee16c]">solid</span>}
+      </span>
+    </button>
   );
 }
 
@@ -154,89 +172,213 @@ function IconModal({
   item,
   onClose,
 }: {
-  item: IconGifGridItem;
+  item: GalleryItem;
   onClose: () => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const iconContainer = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
-  const iconName = item.id.trim();
-  const usageCode = `<Icon name="${iconName}" className="size-6" />`;
+  const [variant, setVariant] = useState<IconVariant>(item.variant === "mono" && item.solidSvg ? "outline" : item.variant);
+  const [animate, setAnimate] = useState(item.animated);
+  const [ink, setInk] = useState(item.ink);
+  const [face, setFace] = useState(item.faceColor);
+  const [dark, setDark] = useState(false);
+  const [error, setError] = useState("");
+  const { source } = item;
+  const avatar = item.group === "Avatars";
+  const styles: IconVariant[] = [source.solidSvg ? "outline" : "mono"];
+  if (source.solidSvg) styles.push("solid");
+  if (source.colorSvg) styles.push("color");
 
-  async function copyUsageCode() {
-    await navigator.clipboard.writeText(usageCode);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1200);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  const still = selectArtwork(source, variant, false);
+  const moving = selectArtwork(source, variant, true);
+  const hasMotion = still !== moving;
+  const animated = animate && hasMotion;
+  const colored = variant === "color";
+  const color = colored ? undefined : ink ?? (dark && !avatar ? "#ffffff" : undefined);
+  const faceColor = colored ? undefined : face;
+  const usageCode = [
+    `<Icon name="${source.id}"`,
+    `variant="${variant}"`,
+    color && `color="${color}"`,
+    faceColor && `faceColor="${faceColor}"`,
+    `animated={${animated}}`,
+    'className="size-6" />',
+  ].filter(Boolean).join(" ");
+
+  function markup() {
+    return getSvgMarkup(iconContainer.current);
+  }
+
+  function download(format: "svg" | "png") {
+    const content = markup();
+    if (!content) return;
+    setError("");
+    const filename = `${source.id}-${variant}${animated && format === "svg" ? "-animated" : ""}.${format}`;
+    if (format === "svg") downloadFile(content, filename, "image/svg+xml");
+    else downloadPng(content, filename, () => setError("PNG export failed. Try downloading the SVG."));
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        className="relative w-fit max-w-full border border-[color:var(--app-border)] bg-[var(--app-bg)] p-4 text-black shadow-xl"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${item.label ?? item.id} icon options`}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--app-border)] bg-[var(--app-bg)] p-0 text-sm leading-none hover:bg-[#aee16c] hover:text-white [&>span]:flex [&>span]:items-center [&>span]:justify-center [&>span>svg]:block [&>span>svg]:h-4 [&>span>svg]:w-4"
-          aria-label="Close icon options"
-        >
-          <Icon name="close" className="h-4 w-4 shrink-0" />
-        </button>
-        <p className="mb-4 pr-8 text-sm font-medium">{item.label ?? item.id}</p>
-        <div className="grid justify-start gap-3 sm:grid-cols-[auto_auto] sm:items-center">
-          <div
-            ref={iconContainer}
-            className="flex h-36 items-center justify-center border border-[color:var(--app-border)] bg-[#aee16c] [&>svg]:h-28 [&>svg]:w-28"
-          >
-            {item.svg}
+    <dialog ref={dialog} aria-labelledby="icon-title"
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto border-2 border-[var(--ink)] bg-[var(--app-bg)] p-0 text-[var(--ink)] shadow-[6px_6px_0_var(--ink)]">
+      <div className="p-4 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-caption text-black/65">{item.group} / {item.category}</p>
+            <h2 id="icon-title" className="wrap-anywhere">{item.id}</h2>
           </div>
-          <div className="flex min-w-0 items-center">
-            <IconActions item={item} container={iconContainer} />
-          </div>
-        </div>
-        <div className="mt-3 flex w-full items-center border border-[color:var(--app-border)] bg-[#2d2d2d] sm:min-w-[12rem]">
-          <code className="min-w-0 flex-1 overflow-x-auto px-3 py-3 text-xs text-white">
-            {usageCode}
-          </code>
-          <button
-            type="button"
-            onClick={copyUsageCode}
-            className="mr-2 flex h-8 w-8 shrink-0 items-center justify-center border border-white/40 bg-white p-0 text-black leading-none hover:bg-[#aee16c] hover:text-black [&>span]:flex [&>span]:items-center [&>span]:justify-center [&>span>svg]:block [&>span>svg]:h-4 [&>span>svg]:w-4"
-            title="Copy usage code"
-            aria-label="Copy usage code"
-          >
-            {copied ? <Icon name="done" className="h-4 w-4 shrink-0"/>  : <Icon name="copy" className="h-4 w-4 shrink-0" />}
+          <button className="grid size-10 shrink-0 place-items-center border border-[var(--app-border)] hover:bg-black/5" onClick={onClose} aria-label="Close preview">
+            <Icon name="close" animated={false} className="size-5" />
           </button>
         </div>
+        <div className={`relative border border-[var(--app-border)] ${dark ? "bg-[#222922]" : "pix-preview"}`}>
+          <div ref={iconContainer} style={previewStyle({ ink: color, faceColor })}
+            className="flex h-40 items-center justify-center text-black [&>svg]:size-28">
+            {animated ? moving : still}
+          </div>
+          <button type="button" aria-pressed={dark} aria-label="Dark preview background"
+            className="absolute right-2 bottom-2 grid size-9 place-items-center border border-black/25 bg-white text-black"
+            onClick={() => { setDark(!dark); haptic("select"); }}>
+            <Icon name={dark ? "sun" : "moon"} animated={false} className="size-5" />
+          </button>
+        </div>
+        <div className="my-4 grid grid-cols-[auto_1fr] items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
+          <div className="contents">
+            <fieldset disabled={colored} className="col-start-1 row-start-2 flex items-center gap-1 justify-self-start text-xs font-medium disabled:opacity-40 disabled:[&_*]:cursor-default sm:row-start-1">
+              <label className="flex min-w-9 cursor-pointer flex-col items-center">
+                <input type="color" className="h-7 w-9 cursor-pointer" value={color ?? (avatar ? "#0a1920" : "#000000")}
+                  onChange={e => setInk(e.target.value)} />
+                Ink
+              </label>
+              {avatar && (
+                <label className="flex min-w-9 cursor-pointer flex-col items-center">
+                  <input type="color" className="h-7 w-9 cursor-pointer" value={face ?? "#eeffd9"} onChange={e => setFace(e.target.value)} />
+                  Face
+                </label>
+              )}
+              <button type="button" aria-label="Reset colors" title="Reset colors"
+                disabled={!ink && !face}
+                className="grid h-11 w-8 place-items-center hover:bg-black/5 disabled:opacity-30"
+                onClick={() => { setInk(undefined); setFace(undefined); }}>
+                <Icon name="undo" animated={false} className="size-4" />
+              </button>
+            </fieldset>
+            <div role="group" aria-label="Icon style" className="col-span-full row-start-1 flex justify-self-center border border-[var(--app-border)] sm:col-span-1 sm:col-start-2">
+              {styles.map(option => (
+                <button key={option} className="pix-tab px-2! capitalize" aria-pressed={variant === option}
+                  onClick={() => {
+                    if (variant !== option) haptic("select");
+                    setVariant(option);
+                  }}>{option}</button>
+              ))}
+            </div>
+          </div>
+          {hasMotion ? (
+            <div role="group" aria-label="SVG and React animation" className="col-start-2 row-start-2 flex justify-self-end border border-[var(--ink)] sm:col-start-3 sm:row-start-1">
+              {[false, true].map(enabled => (
+                <button type="button" key={String(enabled)} aria-pressed={enabled === animated}
+                  className="flex min-h-11 items-center gap-1 px-1.5 text-caption font-medium hover:bg-black/5 aria-pressed:bg-[var(--accent)]"
+                  onClick={() => {
+                    if (enabled !== animated) haptic("select");
+                    setAnimate(enabled);
+                  }}>
+                  {styles.length < 3 && <Icon name={enabled ? "play" : "image"} animated={false} className="size-4 max-sm:hidden!" />}
+                  {enabled ? "Animated" : "Static"}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span className="col-start-2 row-start-2 justify-self-end whitespace-nowrap text-caption text-black/65 sm:col-start-3 sm:row-start-1">Static only</span>
+          )}
+        </div>
+        <div className="flex items-center gap-2 bg-[var(--ink)] p-3 text-white">
+          <code className="min-w-0 flex-1 wrap-anywhere">{usageCode}</code>
+          <CopyButton key={usageCode} text={usageCode} label={animated ? "Copy animated React code" : "Copy static React code"} className="flex min-h-10 min-w-10 items-center justify-center gap-1 bg-white/10 px-2 text-caption hover:bg-white/20" />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[1.65fr_1fr_1fr]">
+          <CopyButton key={usageCode} text={markup} label={animated ? "Copy animated SVG" : "Copy static SVG"}
+            className="pix-action primary col-span-2 sm:col-span-1">
+            {animated ? "Copy animated SVG" : "Copy static SVG"}
+          </CopyButton>
+          {(["svg", "png"] as const).map(format => (
+            <button key={format} className="pix-action uppercase" aria-label={`Download ${format.toUpperCase()}`} onClick={() => download(format)}>
+              <Icon name="download" animated={false} className="size-5" />{format}
+            </button>
+          ))}
+        </div>
+        {animated && <p className="mt-2 text-caption text-black/65">SVG and React include motion. PNG is a still image.</p>}
+        {error && <p role="alert" className="mt-2 text-caption text-red-800">{error}</p>}
       </div>
-    </div>
+    </dialog>
   );
 }
 
-export default function Grid_icon({ items, className = "" }: IconGifGridProps) {
-  const [selectedItem, setSelectedItem] = useState<IconGifGridItem | null>(null);
+// Every breakpoint has an even column count. Keep adjacent slots together
+// so a two-tile variant pair never leaves a hole at the end of a row.
+function packTiles(items: GalleryItem[][]) {
+  const packed: GalleryItem[][] = [];
+  let pending: GalleryItem[] | undefined;
+  for (const cards of items) {
+    if (cards.length === 2) {
+      packed.push(cards);
+    } else if (pending) {
+      packed.push(pending, cards);
+      pending = undefined;
+    } else {
+      pending = cards;
+    }
+  }
+  if (pending) packed.push(pending);
+  return packed;
+}
+
+export default function Grid_icon({ items, examples, playAll, previewVariant, className = "" }: IconGifGridProps) {
+  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+  const [activeExample, setActiveExample] = useState<string>();
+  const sample = examples.find(item => item.example === activeExample);
+  const tiles = sample
+    ? items.map(([item]) => [previewVariant(item.source, sample, playAll)])
+    : packTiles(items);
+
+  function toggleExample(item: GalleryItem) {
+    haptic("select");
+    setActiveExample(current => current === item.example ? undefined : item.example);
+  }
 
   return (
     <>
+      {examples.length > 0 && (
+        <div className="grid grid-cols-4 border-l border-t border-[var(--app-border)] bg-[#eef4e5] max-sm:[&>button:nth-of-type(n+4)]:hidden sm:grid-cols-6 lg:grid-cols-12 [&>*]:border-r [&>*]:border-b [&>*]:border-[var(--app-border)]"
+          role="group" aria-label={`${examples[0].id} variant examples`} data-variant-strip>
+          <div className="flex items-center justify-center text-control font-semibold">
+            {sample ? (
+              <button type="button" className="size-full underline underline-offset-4"
+                aria-label="Reset variant preview" onClick={() => toggleExample(sample)}>Reset</button>
+            ) : "Variants"}
+          </div>
+          {examples.map(item => (
+            <IconCard key={`${item.id}-${item.example}`} item={item} compact playAll
+              pressed={sample === item} onSelect={toggleExample} />
+          ))}
+        </div>
+      )}
       <div
-        className={`grid grid-cols-4 border-t border-l border-[color:var(--app-border)] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 ${className}`}
+        className={`grid grid-cols-4 border-l border-[color:var(--app-border)] sm:grid-cols-6 lg:grid-cols-12 ${className}`}
       >
-        {items.map((item, index) => (
-          <IconCard
-            key={`${item.id}-${index}`}
-            item={item}
-            onSelect={setSelectedItem}
-          />
+        {tiles.map(cards => (
+          <div key={cards.map(item => item.example ?? item.variant).join("-") + cards[0].id} className={cards.length === 2 ? "col-span-2 grid grid-cols-2" : "min-w-0"}>
+            {cards.map(item => (
+              <IconCard key={item.variant} item={item} playAll={(playAll || !!sample?.animated) && !selectedItem} onSelect={setSelectedItem} />
+            ))}
+          </div>
         ))}
       </div>
       {selectedItem && (

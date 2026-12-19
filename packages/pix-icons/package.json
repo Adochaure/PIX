@@ -1,7 +1,35 @@
 {
   "name": "pix-icons-lib",
   "version": "0.1.0",
-  "description": "A React icon library with customizable size and color.",
+  "description": "Pixel art SVG icons for React with animated icons, outline and solid styles, two-color avatars, and TypeScript support.",
+  "homepage": "https://pixicons.xyz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Adochaure/PIX.git",
+    "directory": "packages/pix-icons"
+  },
+  "bugs": {
+    "url": "https://github.com/Adochaure/PIX/issues"
+  },
+  "keywords": [
+    "pix",
+    "pix-icons",
+    "react",
+    "react-icons",
+    "icon-library",
+    "pixel-art",
+    "pixel-icons",
+    "svg",
+    "svg-icons",
+    "animated-icons",
+    "outline-icons",
+    "solid-icons",
+    "avatars",
+    "emoji",
+    "typescript",
+    "nextjs",
+    "tailwindcss"
+  ],
   "type": "commonjs",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,8 +40,9 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist", "README.md"],
+  "files": ["dist", "README.md", "THIRD_PARTY_NOTICES.txt"],
   "scripts": {
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "tsc -p tsconfig.build.json",
     "prepack": "npm run build"
   },

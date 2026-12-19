@@ -1,34 +1,222 @@
-# pix-icons-lib
+<p align="center">
+  <a href="https://pixicons.xyz"><img src="https://ik.imagekit.io/adochaure/1.png" width="96" height="96" alt="PIX logo"></a>
+</p>
 
-A React icon library with customizable size and color.
+<h1 align="center">PIX · Pixel icons for React</h1>
 
-## Install
+<p align="center">
+  <a href="https://pixicons.xyz">Website</a> ·
+  <a href="https://pixicons.xyz/#gallery">Icon gallery</a> ·
+  <a href="https://pixicons.xyz/docs">Documentation</a> ·
+  <a href="https://www.npmjs.com/package/pix-icons-lib">npm</a> ·
+  <a href="https://github.com/Adochaure/PIX">GitHub</a>
+</p>
 
-```bash
+**`pix-icons-lib`** renders pixel artwork as inline SVG in React. Choose from 542 icons, including interface controls, emoji, and two-color avatars. TypeScript declarations ship with the package.
+
+[Quick start](#quick-start) · [Props](#props) · [Styles](#choose-a-style) · [Avatars](#two-color-avatars) · [Motion](#control-motion) · [TypeScript](#typescript) · [Troubleshooting](#troubleshooting)
+
+## Quick start
+
+Requires **React 18 or newer**. Install with your package manager.
+
+```sh
 npm install pix-icons-lib
 ```
 
-React 18 or newer is required. With Next.js App Router, use the component from a client component:
+```sh
+pnpm add pix-icons-lib
+```
 
-```tsx
-"use client";
+```sh
+yarn add pix-icons-lib
+```
 
+Import the named `Icon` component. Give it a name from the [gallery](https://pixicons.xyz/#gallery) and a CSS class for its size.
+
+```jsx
 import { Icon } from "pix-icons-lib";
 
-export function Example() {
-  return <Icon name="github" className="size-8" color="#7c3aed" />;
+export default function App() {
+  return <Icon name="heart" className="my-icon" animated={false} />;
 }
 ```
 
-`className` is applied to the icon wrapper, so use your own CSS or utility classes to set any size. The optional `color` prop applies one color to all SVG artwork. If omitted, the icon's original colors are retained.
+Add this rule to your app’s stylesheet.
 
-## Exports
+```css
+.my-icon {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+}
+```
 
-- `Icon`: icon component
-- `iconRegistry`: icon metadata and SVGs
-- `IconName`: supported icon name type
-- `IconGifGridItem`: registry item type
+Using Tailwind CSS? Replace `my-icon` with `size-6 align-middle` and skip the CSS rule. The examples below use Tailwind sizing. You can substitute your own square CSS classes.
 
-## Build
+## Props
 
-From this package directory, run `npm run build`. To create a package archive for inspection, run `npm pack`.
+Only `name` is required. [Try the interactive examples](https://pixicons.xyz/docs#api) to compare each change.
+
+| Prop | Type | Default | Example |
+| --- | --- | --- | --- |
+| `name` | `IconName` | Required | `name="crown"` selects a drawing |
+| `variant` | `IconVariant` | Automatic | `variant="solid"` fills a paired icon |
+| `className` | `string` | `"size-6"` | `className="size-12"` sets the wrapper size |
+| `color` | `string` | Unset | `color="#dc3654"` changes the ink |
+| `faceColor` | `string` | Artwork default | `faceColor="#ffcd82"` fills an avatar’s face |
+| `animated` | `boolean` | `true` | `animated={false}` shows a still icon |
+| `occurrence` | `number` | `0` | Leave at `0`. Other values render nothing |
+
+The component renders a `span` with an image role and the icon ID as its accessible label. Its inline SVG fills that wrapper. A custom `className` replaces the default size class.
+
+## Choose a style
+
+```jsx
+import { Icon } from "pix-icons-lib";
+
+export function Styles() {
+  return (
+    <>
+      <Icon name="crown" variant="outline" animated={false} />
+      <Icon name="crown" variant="solid" animated={false} />
+      <Icon name="emoji-joy" variant="color" />
+      <Icon name="emoji-joy" variant="mono" color="#6435ba" />
+    </>
+  );
+}
+```
+
+- **Mono** uses the base drawing with customizable ink.
+- **Outline** uses the base drawing for icons with a filled alternative.
+- **Solid** selects the filled drawing when available.
+- **Color** selects the original palette when available.
+
+Omit `variant` to use color artwork where available. Passing `color` or `faceColor` switches automatic selection to mono. An explicit `variant="color"` keeps the original palette. Unsupported variants fall back to the base drawing.
+
+The aliases `heart-filled`, `star-filled`, and `bookmark-filled` always select solid. Together with the 542 registry entries, they give you 545 valid names.
+
+## Two-color avatars
+
+Use `color` for the linework and details, and `faceColor` for the face. These two examples keep the ink the same and change the face from peach to mint.
+
+```jsx
+import { Icon } from "pix-icons-lib";
+
+export function Avatars() {
+  return (
+    <>
+      <Icon name="avatar-ember" variant="mono" className="size-16"
+        color="#47288c" faceColor="#ffcd82" animated={false} />
+      <Icon name="avatar-ember" variant="mono" className="size-16"
+        color="#47288c" faceColor="#8ce6be" animated={false} />
+    </>
+  );
+}
+```
+
+[Try the avatar editor](https://pixicons.xyz/docs#avatars) to pick colors and copy the resulting JSX.
+
+## Match your theme
+
+For an icon that follows the surrounding text, choose mono and leave `color` unset. To use a design token, pass a CSS variable directly.
+
+```jsx
+<Icon name="star" variant="mono" className="size-5 text-black dark:text-white" />
+```
+
+```jsx
+<Icon name="heart" variant="solid" color="var(--favorite, #dc3654)" />
+```
+
+## Control motion
+
+Supported icons loop automatically and respect the device’s reduced motion preference. Static designs stay still. Use a boolean to control motion with React state.
+
+```jsx
+"use client";
+
+import { useState } from "react";
+import { Icon } from "pix-icons-lib";
+
+export function Reaction() {
+  const [playing, setPlaying] = useState(false);
+
+  return (
+    <button type="button" onClick={() => setPlaying(value => !value)}>
+      <span aria-hidden="true">
+        <Icon name="emoji-joy" animated={playing} className="size-8" />
+      </span>
+      {playing ? "Stop animation" : "Play animation"}
+    </button>
+  );
+}
+```
+
+In the Next.js App Router, the example uses `"use client"` for the stateful button. A plain icon needs no state.
+
+## TypeScript
+
+Type a prop with `IconName` for autocomplete and `IconVariant` for the four supported style names.
+
+```tsx
+import { Icon, type IconName, type IconVariant } from "pix-icons-lib";
+
+type BadgeProps = {
+  name: IconName;
+  variant?: IconVariant;
+};
+
+export function Badge({ name, variant }: BadgeProps) {
+  return <Icon name={name} variant={variant} className="size-5" />;
+}
+```
+
+## Build a custom icon picker
+
+Each `iconRegistry` entry contains an ID, optional label, group and category, and the available SVG artwork. This example shows the first eight avatars with color artwork.
+
+```tsx
+import { iconRegistry, selectArtwork } from "pix-icons-lib";
+
+const portraits = iconRegistry
+  .filter(item => item.group === "Avatars" && item.colorSvg)
+  .slice(0, 8);
+
+export function Portraits() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {portraits.map(item => (
+        <span key={item.id} role="img" aria-label={item.label ?? item.id}
+          className="size-12">
+          {selectArtwork(item, "color", false)}
+        </span>
+      ))}
+    </div>
+  );
+}
+```
+
+| Export | Purpose |
+| --- | --- |
+| `Icon` | Render a single icon by name |
+| `iconRegistry` | Browse metadata and artwork for each base entry |
+| `filledAliases` | Map filled aliases to their base IDs |
+| `selectArtwork(item, variant, animated)` | Choose a React node for a registry item |
+| `IconName`, `IconVariant`, `IconGifGridItem` | TypeScript types for names, styles, and registry entries |
+
+## Troubleshooting
+
+**An icon is missing.** Check the ID in the [gallery](https://pixicons.xyz/#gallery), the installed package version, and both CSS dimensions. For example, use `cpp` for C++ and `csharp` for C#. Omit `occurrence`.
+
+**The avatar ignores my colors.** Switch from `variant="color"` to `variant="mono"`. Only avatars have a separate face layer.
+
+**The animation looks still.** Check whether the chosen artwork supports motion. Look for **Animated only** in the gallery and check your device’s reduced motion setting.
+
+**I need a file for a design tool.** Open the gallery preview to copy SVG markup or download an SVG or PNG. PNG exports are static.
+
+## Artwork and support
+
+Third-party names and marks belong to their respective owners. Check [brand rights and usage](https://pixicons.xyz/docs#rights) and the `THIRD_PARTY_NOTICES.txt` file included in the package before reusing brand assets.
+
+[Documentation](https://pixicons.xyz/docs) · [Source on GitHub](https://github.com/Adochaure/PIX/tree/main/packages/pix-icons) · [Report an issue](https://github.com/Adochaure/PIX/issues) · [Email Aditya](mailto:adityachaure6868@gmail.com)

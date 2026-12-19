@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["pix-icons"],
+  allowedDevOrigins: ["desirous-unattachable-latisha.ngrok-free.dev"],
 };
 
 export default nextConfig;

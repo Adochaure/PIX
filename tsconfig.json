@@ -19,6 +19,7 @@
       }
     ],
     "paths": {
+      "pix-icons-lib": ["./packages/pix-icons/src/index.ts"],
       "@/*": ["./*"]
     }
   },
@@ -30,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "packages/pix-icons/dist"]
 }

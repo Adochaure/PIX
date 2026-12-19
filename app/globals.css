@@ -1,9 +1,48 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-geist-pixel-square), monospace;
+}
+
+@theme {
+  --text-hero: clamp(2rem, 1.25rem + 3.5vw, 3.75rem);
+  --text-hero--line-height: 1.1;
+  --text-title: clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem);
+  --text-title--line-height: 1.15;
+  --text-section: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+  --text-section--line-height: 1.25;
+  --text-lead: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  --text-lead--line-height: 1.6;
+  --text-control: 0.9375rem;
+  --text-control--line-height: 1.4;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.4;
+}
+
+@layer base {
+  h1, h2 {
+    @apply font-display font-medium text-balance;
+  }
+
+  h1 { @apply text-title; }
+  h2 { @apply text-section; }
+
+  pre, code {
+    @apply font-mono text-sm leading-relaxed;
+  }
+
+  pre {
+    @apply whitespace-pre-wrap wrap-anywhere;
+  }
+}
+
 :root {
-  --app-bg: #fafaf0;
+  --app-bg: #fafaf3;
+  --ink: #1a211b;
+  --accent: #b4ee6c;
   --app-text: #000000;
-  --app-border: rgba(0, 0, 0, 0.2);
+  --app-border: #cdd2c6;
 }
 
 * {
@@ -21,15 +60,263 @@ body {
   color: var(--app-text);
 }
 
-@keyframes pixel-rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
+
+.pix-hero {
+  background-color: #C0FA76;
+  padding-block: 2rem 28vw;
+}
+
+.pix-hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  aspect-ratio: 3;
+  background: url("/Stickman-faces-frame-city-and-nature.png") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 16%);
+}
+
+@media (min-width: 40rem) {
+  .pix-hero {
+    padding-block: 2.5rem 22vw;
   }
 }
 
-.pixel-rotate {
-  animation: pixel-rotate 8s linear infinite;
+@media (min-width: 64rem) {
+  .pix-hero {
+    min-height: clamp(21rem, 28vw, 30rem);
+    padding-block: clamp(3rem, 5vw, 6rem) 5rem;
+  }
+
+  .pix-hero::before {
+    inset: 0;
+    aspect-ratio: auto;
+    mask-image: none;
+  }
+}
+
+@media (min-width: 108rem) {
+  .pix-hero::before {
+    background-size: cover;
+    background-position: center 65%;
+  }
+}
+
+
+button, a, input, [tabindex] {
+  scroll-margin-top: 5rem;
+}
+
+button, select, input[type="checkbox"] {
+  cursor: pointer;
+}
+
+:focus-visible:not(#icon-search, #gallery) {
+  outline: 2px solid #396521;
+  outline-offset: 2px;
+}
+
+#gallery {
+  scroll-margin-top: 4.125rem;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog::backdrop {
+  background: rgb(16 25 19 / 55%);
+}
+
+.pix-preview {
+  background-color: #fff;
+  background-image: radial-gradient(#d7dccf 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.category-edges::before,
+.category-edges::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 2rem;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--app-bg) 75%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to right, black, transparent);
+  mask-image: linear-gradient(to right, black, transparent);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.category-edges::before { left: 0; }
+.category-edges::after { right: 0; transform: scaleX(-1); }
+.category-edges[data-more-left]::before,
+.category-edges[data-more-right]::after { opacity: 1; }
+
+.pix-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.8rem;
+  font-size: var(--text-control);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pix-tab:hover { background: #e7ebdf; }
+.pix-tab[aria-pressed="true"] { background: var(--ink); color: white; }
+.pix-tab:focus-visible { outline-offset: -3px; outline-color: #548433; }
+
+[data-variant-strip] > button[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: inset 0 -3px var(--ink);
+}
+
+.pix-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--app-border);
+  background: white;
+  font-size: var(--text-control);
+  font-weight: 500;
+}
+
+.pix-action:hover { border-color: var(--ink); }
+.pix-action.primary { background: var(--accent); border-color: var(--ink); }
+.pix-action.primary:hover { background: #a5df5d; }
+
+/* Keep the original label in flow while confirmation replaces it. */
+.pix-copy {
+  position: relative;
+  isolation: isolate;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.pix-copy-label,
+.pix-copy-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  pointer-events: none;
+  transition: opacity 130ms ease-out;
+}
+
+.pix-copy-result {
+  position: absolute;
+  inset: 0;
+  gap: 0.5rem;
+  opacity: 0;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pix-copy.primary .pix-copy-result {
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.pix-copy[data-state="error"] .pix-copy-result {
+  background: #ffe2d8;
+  color: #812615;
+}
+
+.pix-copy:not([data-state="idle"]) .pix-copy-label { opacity: 0; }
+.pix-copy:not([data-state="idle"]) .pix-copy-result { opacity: 1; }
+
+.pix-copy[data-icon-feedback][data-state] .pix-copy-result {
+  background: transparent;
+  color: var(--accent);
+}
+
+.pix-copy[data-icon-feedback][data-state="error"] .pix-copy-result {
+  color: #ffaf96;
+}
+
+.pix-checkmark {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--ink);
+  background: white;
+  color: var(--ink);
+}
+
+.pix-checkmark > span {
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+
+.pix-checkbox:checked + .pix-checkmark { background: var(--accent); }
+.pix-checkbox:checked + .pix-checkmark > span { opacity: 1; }
+.pix-checkbox:focus-visible + .pix-checkmark {
+  outline: 2px solid #396521;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button, .pix-action, nav a, footer a, .pix-checkmark {
+    transition: transform 260ms cubic-bezier(.2, .9, .3, 1.35), background-color 160ms ease,
+      color 160ms ease, border-color 160ms ease;
+  }
+
+  @media (hover: hover) {
+    button:enabled:hover:where(:not([data-icon-feedback])), .pix-action:hover, nav a:hover, footer a:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  footer a.footer-logo:hover,
+  footer a.footer-logo:active {
+    transform: none;
+  }
+
+  button:enabled:active:where(:not([data-icon-feedback])), .pix-action:active, nav a:active, footer a:active,
+  label:active .pix-checkmark {
+    transform: translateY(1px) scale(.97);
+    transition-timing-function: ease-out;
+    transition-duration: 100ms, 160ms, 160ms, 160ms;
+  }
+
+  .pix-copy-label {
+    transition: opacity 130ms ease-out, transform 155ms ease-out;
+  }
+
+  .pix-copy:not([data-state="idle"]) .pix-copy-label {
+    transform: translateY(-2px) scale(.96);
+  }
+
+  .pix-copy[data-state="success"] .pix-copy-result > span,
+  .pix-checkbox:checked + .pix-checkmark > span {
+    animation: pix-confirm 300ms ease-in-out;
+  }
+
+  @keyframes pix-confirm {
+    0% { transform: scale(.8) rotate(-7deg); opacity: 0; }
+    60% { transform: scale(1.06) rotate(1deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+}
+
+@media (forced-colors: active) {
+  .pix-checkmark { border-color: ButtonText; }
+  .pix-checkbox:focus-visible + .pix-checkmark { outline-color: Highlight; }
 }

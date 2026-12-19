@@ -1,12 +1,37 @@
 import type { Metadata } from "next";
-
-
-import "./globals.css";
+import { getImageProps } from "next/image";
 import { GeistPixelSquare } from "geist/font/pixel";
+import { GeistSans } from "geist/font/sans";
+import InteractiveMain from "./components/InteractiveMain";
+import "./globals.css";
+
+const { props: favicon } = getImageProps({
+  src: "/favicon.png",
+  alt: "",
+  width: 32,
+  height: 32,
+});
+
+const previewImage = {
+  url: "/preview_banner.png",
+  width: 1200,
+  height: 630,
+  alt: "PIX pixel icon library",
+};
 
 export const metadata: Metadata = {
-  title: "PIX",
-  description: "A clean Next.js application",
+  metadataBase: new URL("https://pixicons.xyz"),
+  icons: { icon: favicon.src },
+  openGraph: {
+    siteName: "PIX",
+    images: [previewImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [previewImage],
+  },
+  title: "PIX | Pixel icon library",
+  description: "Browse pixel icons, preview motion and color variants, and copy React code or download SVG and PNG files.",
 };
 
 export default function RootLayout({
@@ -15,11 +40,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={GeistPixelSquare.className}>
-      <body>
-        <main className="mx-auto flex min-h-screen max-w-6xl flex-col bg-[#fafaf0] text-black md:border-x border-[color:var(--app-border)]">
-          {children}
-        </main>
+    <html lang="en" className={`${GeistSans.variable} ${GeistPixelSquare.variable}`}>
+      <body id="top" className="font-sans text-base leading-relaxed">
+        <InteractiveMain>{children}</InteractiveMain>
       </body>
     </html>
   );
