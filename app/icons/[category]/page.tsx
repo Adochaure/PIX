@@ -33,7 +33,7 @@ export default async function CollectionPage(props: PageProps<"/icons/[category]
         </nav>
         <h1 className="text-4xl sm:text-5xl">{page.name}</h1>
         <p className="mt-3 max-w-prose">{page.intro}</p>
-        <p className="mt-3 text-sm">{page.count} icons · React, SVG and PNG ·{" "}
+        <p className="mt-3 text-sm">{page.count} icons ·{" "}
           <Link href={`/docs#${topic}`} className="underline underline-offset-4">
             {topic === "rights" ? "Brand usage guide" : topic === "avatars" ? "Try two-color avatars" : "How to export icons"}
           </Link>

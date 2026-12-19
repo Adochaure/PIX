@@ -3,6 +3,7 @@ import { getImageProps } from "next/image";
 import { GeistPixelSquare } from "geist/font/pixel";
 import { GeistSans } from "geist/font/sans";
 import InteractiveMain from "./components/InteractiveMain";
+import { Analytics } from "@vercel/analytics/next"
 import { origin } from "./site";
 import "./globals.css";
 
@@ -39,6 +40,7 @@ export default function RootLayout({
     <html lang="en" className={`${GeistSans.variable} ${GeistPixelSquare.variable}`}>
       <body id="top" className="font-sans text-base leading-relaxed">
         <InteractiveMain>{children}</InteractiveMain>
+        <Analytics />
       </body>
     </html>
   );

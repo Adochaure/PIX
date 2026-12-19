@@ -4,18 +4,20 @@ import { iconRegistry } from "pix-icons-lib";
 export const origin = "https://pixicons.xyz";
 export const logo = "/pix-logo.jpeg";
 
+export const tagline = "Pixel Icon Library";
+
 export const home = {
   path: "/",
   name: "PIX",
-  title: "PIX | Pixel Icons for React, SVG and PNG",
-  description: `Explore ${iconRegistry.length} pixel art icons for React. Preview animations, customize two-color avatars, copy JSX or SVG, and download PNG files.`,
+  title: `PIX | ${tagline} for React`,
+  description: `PIX is a library of ${iconRegistry.length} pixel art icons for React, including animated icons and customizable avatars. Copy React code or download SVG and PNG files.`,
 };
 
 export const docs = {
   path: "/docs",
   name: "React icon guide",
-  title: "React Pixel Icons Guide | PIX Documentation",
-  description: "Install pix-icons-lib and use React pixel icons with TypeScript, CSS or Tailwind. Try live examples for colors, size, animation and two-color avatars.",
+  title: "React icon guide · PIX",
+  description: "Learn how to use PIX icons in React. Try live examples for sizing, colors, animation and two-color avatars, with tips for TypeScript and Tailwind CSS.",
 };
 
 const categories = [
@@ -25,7 +27,7 @@ const categories = [
   ["Technology", "Pixel technology icons", "Browse devices, circuit boards and AI tools for developer interfaces and chat apps."],
   ["Lifestyle", "Pixel lifestyle icons", "Find shopping, payment, weather and nature icons for storefronts and everyday apps."],
   ["Brands", "Pixel brand icons", "Browse pixel art logos for software, platforms and programming languages. Check brand guidelines before use."],
-  ["Emojis", "Pixel emoji icons", "Pick pixel faces and hand gestures for chat reactions. Filter by Animated only to preview motion."],
+  ["Emojis", "Pixel emojis", "Choose faces and hand gestures for chat reactions. Use the “Animated only” filter to find emojis with motion."],
   ["Avatars", "Pixel art avatars", "Customize profile icons with separate colors for the face and linework. Copy the React code or download the artwork."],
 ];
 
@@ -35,15 +37,15 @@ export const collections = categories.map(([group, name, intro]) => {
   return {
     group, slug, name, intro, count,
     path: `/icons/${slug}`,
-    title: `${name} for React, SVG and PNG | PIX`,
-    description: `${intro} Explore ${count} icons in PIX.`,
+    title: `${name} · PIX`,
+    description: intro,
   };
 });
 
 export function pageMetadata(page: typeof home): Metadata {
   const { title, description, path } = page;
   const image = {
-    url: "/preview_banner.png", width: 1200, height: 630, alt: "PIX pixel icon library",
+    url: "/preview_banner.png", width: 1200, height: 630, alt: "PIX icon library",
   };
   return {
     title, description,
