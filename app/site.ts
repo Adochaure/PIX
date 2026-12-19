@@ -3,6 +3,7 @@ import { iconRegistry } from "pix-icons-lib";
 
 export const origin = "https://pixicons.xyz";
 export const logo = "/pix-logo.jpeg";
+export const previewBanner = "/preview_banner.webp";
 
 export const tagline = "Pixel Icon Library";
 
@@ -45,7 +46,7 @@ export const collections = categories.map(([group, name, intro]) => {
 export function pageMetadata(page: typeof home): Metadata {
   const { title, description, path } = page;
   const image = {
-    url: "/preview_banner.png", width: 1200, height: 630, alt: "PIX icon library",
+    url: previewBanner, type: "image/webp", width: 1200, height: 630, alt: "PIX icon library",
   };
   return {
     title, description,

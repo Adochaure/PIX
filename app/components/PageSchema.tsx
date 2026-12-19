@@ -1,4 +1,4 @@
-import { docs, home, origin } from "../site";
+import { docs, home, origin, previewBanner } from "../site";
 
 export default function PageSchema({ page }: { page: typeof home }) {
   const url = new URL(page.path, origin).href;
@@ -18,7 +18,7 @@ export default function PageSchema({ page }: { page: typeof home }) {
       "@type": guide ? "TechArticle" : "CollectionPage",
       "@id": `${url}#page`, url, name: page.title, headline: page.title,
       description: page.description, inLanguage: "en", isPartOf: website,
-      about: library, image: `${origin}/preview_banner.png`,
+      about: library, image: new URL(previewBanner, origin).href,
       ...(!root && { breadcrumb: {
         "@type": "BreadcrumbList",
         itemListElement: [home, page].map(({ name, path }, i) => ({
