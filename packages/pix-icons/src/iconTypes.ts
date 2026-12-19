@@ -412,7 +412,6 @@ export type IconName =
   | "playlist"
   | "plug"
   | "plus"
-  | "postgresql"
   | "power"
   | "powershell"
   | "presentation"

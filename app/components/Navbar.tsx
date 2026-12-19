@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { logo } from "../site";
 import Link from "next/link";
 import { Icon } from "pix-icons-lib";
 
@@ -35,7 +36,7 @@ export default async function Navbar({ path = "/" }: { path?: "/" | "/docs" }) {
       <nav className="grid min-h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-4 md:px-7" aria-label="Main">
         <Link href="/" className="flex w-fit items-center gap-1 font-display sm:gap-2 text-3xl leading-none" aria-label="PIX home">
           <Image unoptimized
-            src="https://ik.imagekit.io/adochaure/1.png"
+            src={logo}
             alt=""
             width={48}
             height={48}

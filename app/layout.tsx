@@ -3,6 +3,7 @@ import { getImageProps } from "next/image";
 import { GeistPixelSquare } from "geist/font/pixel";
 import { GeistSans } from "geist/font/sans";
 import InteractiveMain from "./components/InteractiveMain";
+import { origin } from "./site";
 import "./globals.css";
 
 const { props: favicon } = getImageProps({
@@ -12,26 +13,21 @@ const { props: favicon } = getImageProps({
   height: 32,
 });
 
-const previewImage = {
-  url: "/preview_banner.png",
-  width: 1200,
-  height: 630,
-  alt: "PIX pixel icon library",
-};
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pixicons.xyz"),
+  metadataBase: new URL(origin),
   icons: { icon: favicon.src },
-  openGraph: {
-    siteName: "PIX",
-    images: [previewImage],
+  applicationName: "PIX",
+  authors: [{ name: "Aditya Chaure" }],
+  robots: {
+    index: true, follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
-  twitter: {
-    card: "summary_large_image",
-    images: [previewImage],
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
   },
-  title: "PIX | Pixel icon library",
-  description: "Browse pixel icons, preview motion and color variants, and copy React code or download SVG and PNG files.",
 };
 
 export default function RootLayout({

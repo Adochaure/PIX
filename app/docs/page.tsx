@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { docs, pageMetadata } from "../site";
+import PageSchema from "../components/PageSchema";
 import Link from "next/link";
 import { Icon } from "pix-icons-lib";
 import Navbar from "../components/Navbar";
@@ -7,10 +8,7 @@ import AvatarEditor from "./AvatarEditor";
 import PropExamples from "./PropExamples";
 import Snippet from "./Snippet";
 
-export const metadata: Metadata = {
-  title: "React icon guide | PIX",
-  description: "Install pix-icons-lib, customize avatars, theme icons, control motion and export SVG or PNG files.",
-};
+export const metadata = pageMetadata(docs);
 
 const topics = {
   start: "Quick start",
@@ -61,6 +59,7 @@ function Topic({ id, children }: { id: keyof typeof topics; children: React.Reac
 export default function DocsPage() {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
+      <PageSchema page={docs} />
       <Navbar path="/docs" />
       <div className="grid min-w-0 flex-1 items-start lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Documentation sections" className="sticky top-16 z-20 flex gap-1 overflow-x-auto border-b border-[var(--app-border)] bg-[var(--app-bg)] p-2 lg:max-h-[calc(100dvh-4rem)] lg:flex-col lg:border-b-0 lg:p-4">
@@ -76,7 +75,7 @@ export default function DocsPage() {
           <header className="flex items-center justify-between gap-4 bg-[#e8f8d2] px-5 py-8 sm:px-10 sm:py-10">
             <div>
               <p className="mb-2 font-mono text-sm">pix-icons-lib / React</p>
-              <h1 className="text-4xl sm:text-5xl">Icon guide</h1>
+              <h1 className="text-4xl sm:text-5xl">React icon guide</h1>
               <p className="mt-3 max-w-[46ch]">Build your first React icon below. If you just need an image, <a className="underline underline-offset-4" href="#gallery">jump to SVG and PNG downloads</a>.</p>
               <Link className="pix-action primary mt-5" href="/#gallery">Browse icons <Icon name="arrow-right" animated={false} className="size-5" /></Link>
             </div>

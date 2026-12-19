@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { logo } from "../site";
 import { Icon } from "pix-icons-lib";
 import Link from "next/link";
 
@@ -14,8 +15,8 @@ export default function Footer() {
   return (
     <footer className="mt-auto border-t-1 border-[var(--app-border)] bg-[var(--app-bg)] font-display text-black">
       <div className="flex flex-wrap items-stretch justify-center border-b border-[var(--app-border)] lg:flex-nowrap lg:justify-start">
-        <Link href="/" aria-label="PIX home" className={`${boxClass} footer-logo`}>
-          <Image unoptimized src="https://ik.imagekit.io/adochaure/1.png" alt="" width={80} height={80} className="size-full object-cover" />
+        <Link href="/" aria-label="PIX home" className={`${boxClass} relative footer-logo`}>
+          <Image unoptimized src={logo} alt="" fill className="object-cover" />
         </Link>
         {socialLinks.map(({ label, href, icon }) => (
           <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className={boxClass}>
@@ -37,7 +38,7 @@ export default function Footer() {
           <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center border border-r-0 border-[var(--app-border)] lg:hidden"><Icon name="planet-neptune" animated={false} className="size-6" /></span>
           <Link href="/" className={`${boxClass} border-l text-xs lg:text-sm`}>Icons</Link>
           <Link href="/docs" className={`${boxClass} border-l-0 border-t lg:border-t-0 text-xs lg:text-sm`}>Docs</Link>
-          <a href="https://github.com/Adochaure/PIX/blob/main/LICENSE" target="_blank" rel="noreferrer" className={`${boxClass} border-l-0 border-t lg:border-t-0 text-xs lg:text-sm`}>License</a>
+          <Link href="/docs#rights" className={`${boxClass} border-l-0 border-t lg:border-t-0 text-xs lg:text-sm`}>Rights</Link>
           <a href="#top" aria-label="Back to top" title="Back to top" className="grid size-16 shrink-0 place-items-center border border-l-0 border-[var(--app-border)] bg-[var(--accent)] transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] lg:size-20">
           <Icon name="arrow-up" animated={false} className="size-6" />
           </a>

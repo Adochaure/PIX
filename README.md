@@ -12,18 +12,18 @@
   <a href="https://github.com/Adochaure/PIX">GitHub</a>
 </p>
 
-PIX is a collection of **542 pixel icons** and a web gallery for trying them in different sizes, colors, and styles. Use the React package in an app, copy inline SVG for a web page, or download a PNG for a mockup.
+PIX is a collection of **541 pixel icons** and a web gallery for trying them in different sizes, colors, and styles. Use the React package in an app, copy inline SVG for a web page, or download a PNG for a mockup.
 
 ## Choose how to use PIX
 
 | I want to… | Start here |
 | --- | --- |
 | Find an icon and download a file | [Browse the gallery](https://pixicons.xyz/#gallery) |
-| Add an icon to a React app | [Install the package](#use-pix-in-react) |
+| Use PIX in React | [Install the package](#use-pix-in-react) |
 | Try each prop and see what changes | [Props by example](https://pixicons.xyz/docs#api) |
 | Pick two colors for an avatar | [Open the avatar editor](https://pixicons.xyz/docs#avatars) |
 | Build an icon picker | [Read the registry example](https://pixicons.xyz/docs#types) |
-| Work on the library or website | [Run the project locally](#run-the-project-locally) |
+| Customize colors, size, and motion | [Icon props](#icon-props) |
 
 ## Use PIX in React
 
@@ -41,7 +41,7 @@ export default function SavedLabel() {
     <span>
       <span aria-hidden="true">
         <Icon name="heart" variant="solid" color="#dc3654"
-          animated={false} className="saved-icon" />
+          animated={false} className="pix-icon" />
       </span>
       {" "}Saved
     </span>
@@ -52,7 +52,7 @@ export default function SavedLabel() {
 Give the icon a square size in your stylesheet.
 
 ```css
-.saved-icon {
+.pix-icon {
   width: 1.5rem;
   height: 1.5rem;
   vertical-align: middle;
@@ -67,10 +67,10 @@ With Tailwind CSS, use `className="size-6 align-middle"` instead. See the [packa
 | --- | ---: | --- | ---: |
 | Interface | 149 | Media | 30 |
 | Work | 50 | Technology | 40 |
-| Lifestyle | 30 | Brands | 123 |
+| Lifestyle | 30 | Brands | 122 |
 | Emojis | 48 | Avatars | 72 |
 
-The registry includes **97 icons with solid alternatives**, **243 with color artwork**, and **401 with motion**. These counts overlap. An icon can support several styles.
+The registry includes **97 icons with solid alternatives**, **242 with color artwork**, and **401 with motion**. These counts overlap. An icon can support several styles.
 
 ### Find, customize, and export
 
@@ -79,59 +79,87 @@ The registry includes **97 icons with solid alternatives**, **243 with color art
 3. Open a tile. Pick a style, try the light and dark previews, and adjust the ink. In **Mono**, avatars also have a separate face color.
 4. Copy React code or SVG markup, or download a file. SVG can include animation. PNG is always a still image.
 
-## Run the project locally
+## Icon props
 
-Use Node.js 20.9 or newer and npm. If the repository is private, cloning requires GitHub access.
+Only `name` is required. [Try the interactive examples](https://pixicons.xyz/docs#api) to see how each prop affects the artwork.
 
-```sh
-git clone https://github.com/Adochaure/PIX.git
-cd PIX
-npm ci
-npm run dev
+| Prop | What it controls | Example |
+| --- | --- | --- |
+| `name` | Icon ID from the gallery | `name="crown"` |
+| `className` | Wrapper size and CSS styles. Replaces the default `size-6` class. | `className="pix-icon"` |
+| `variant` | Drawing style | `"mono"`, `"outline"`, `"solid"`, or `"color"` |
+| `color` | Ink for a single-color icon or avatar details | `color="#47288c"` |
+| `faceColor` | Face fill for avatars | `faceColor="#ffcd82"` |
+| `animated` | Motion on supported icons. Defaults to `true`. | `animated={false}` |
+
+## Choose a style and color
+
+Use the same icon name for both states of a favorite. The outline inherits the surrounding text color, and the filled heart uses your theme's favorite color.
+
+```jsx
+import { Icon } from "pix-icons-lib";
+
+export function FavoriteIcon({ saved }) {
+  return (
+    <Icon
+      name="heart"
+      variant={saved ? "solid" : "outline"}
+      color={saved ? "var(--favorite, #dc3654)" : undefined}
+      className="pix-icon"
+      animated={false}
+    />
+  );
+}
 ```
 
-Open [the gallery](http://localhost:3000) or [the docs](http://localhost:3000/docs). Use the port printed by Next.js if 3000 is busy.
+For artwork with a built-in palette, omit `variant` to use the original colors. Passing `color` or `faceColor` selects mono automatically. An explicit `variant="color"` keeps the original palette. If an icon lacks the requested style, PIX uses its base drawing.
 
-### Repository map
+## Two-color avatars
 
-| Path | What it contains |
-| --- | --- |
-| [app/components](app/components) | Search, gallery, previews, downloads, navigation, and footer |
-| [app/docs](app/docs) | React guide, interactive prop examples, and avatar editor |
-| [packages/pix-icons](packages/pix-icons) | Source and build settings for `pix-icons-lib` |
-| [Icon.tsx](packages/pix-icons/src/Icon.tsx) | React component, color selection, and defaults |
-| [iconRegistry.ts](packages/pix-icons/src/iconRegistry.ts) | Gallery groups, order, and filled aliases |
-| [icons_asset](packages/pix-icons/src/icons_asset) | Pixel artwork, animation definitions, and SVG rendering |
-| [iconTypes.ts](packages/pix-icons/src/iconTypes.ts) | Supported icon names for TypeScript |
+Set `color` for the linework and `faceColor` for the face. This example pairs purple details with a peach fill. [Try other combinations in the avatar editor](https://pixicons.xyz/docs#avatars).
 
-The website resolves `pix-icons` to workspace source through `tsconfig.json`. Applications that install the npm package import from `pix-icons-lib`.
+```jsx
+<Icon
+  name="avatar-ember"
+  variant="mono"
+  color="#47288c"
+  faceColor="#ffcd82"
+  className="pix-icon"
+  animated={false}
+/>
+```
 
-### Build and inspect
+## Control animation
 
-Run these commands from the repository root.
+Icons with motion play automatically and respect reduced motion preferences. Pass a boolean to control playback. For example, animate a reaction while its message is selected.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run lint` | Check the project with ESLint |
-| `npx tsc --noEmit` | Check app types |
-| `npm run build` | Build the Next.js website |
-| `npm run build --workspace=packages/pix-icons` | Compile the React package and declaration files |
-| `npm pack --workspace=packages/pix-icons --dry-run` | Inspect package contents before creating an archive |
-| `npm pack --workspace=packages/pix-icons` | Create a local tarball for installation in another project |
+```jsx
+<Icon name="emoji-joy" className="pix-icon" animated={isSelected} />
+```
 
-### Deploy the website
+## TypeScript
 
-Use the repository root as the Next.js project directory. Run `npm ci` and `npm run build`. For a self-hosted Node.js server, run `npm start` after the build. The website uses the local icon workspace, so it can build before the package is published.
+Use `IconName` for autocomplete and `IconVariant` to check style names when building reusable components.
 
-Set `PIX_GITHUB_TOKEN` in the host's server-side environment if the repository is private and you want live star counts. The site falls back to a saved count when GitHub is unavailable. Link previews use `https://pixicons.xyz/preview_banner.png`.
+```tsx
+import { Icon, type IconName, type IconVariant } from "pix-icons-lib";
 
-### Add an icon
+type MenuItemProps = {
+  icon: IconName;
+  label: string;
+  variant?: IconVariant;
+};
 
-1. Pick a unique lowercase ID. Add an `IconDefinition` to the relevant [category](packages/pix-icons/src/icons_asset/categories) with a grid size and base paths.
-2. Add solid or color layers where appropriate. Use `currentColor` for customizable ink. Follow a neighboring icon for motion and avatar layer conventions.
-3. Add the ID to `IconName`. If you created a category, register it in the appropriate gallery group.
-4. Check the tile, variants, copied React code, SVG, and PNG. Update the counts in both READMEs when the registry changes.
-5. Record the artwork source, any changes, and required attribution. Confirm permission to distribute the artwork before submitting it.
+export function MenuItem({ icon, label, variant = "mono" }: MenuItemProps) {
+  return (
+    <span>
+      <Icon name={icon} variant={variant} className="pix-icon" /> {label}
+    </span>
+  );
+}
+```
+
+For a searchable picker, use [the registry example](https://pixicons.xyz/docs#types) to list icons and inspect available artwork.
 
 ## Artwork and brand rights
 

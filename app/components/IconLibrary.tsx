@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, filledAliases, iconRegistry, selectArtwork, type IconGifGridItem, type IconName, type IconVariant } from "pix-icons-lib";
 import Grid_icon, { type GalleryItem } from "./Grid_icon";
 import IconSearch from "./IconSearch";
-import Hero from "./Hero";
 import { haptic } from "./haptics";
 
 const groups = [...new Set(iconRegistry.map((item) => item.group ?? "Other"))];
@@ -189,22 +188,24 @@ function variantExamples(item: IconGifGridItem) {
   return examples;
 }
 
-export default function IconLibrary() {
+export default function IconLibrary({ collection }: { collection?: string }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
+  const [selectedCategory, setCategory] = useState("All");
+  const category = collection ?? selectedCategory;
   const [style, setStyle] = useState<typeof styles[number]>("All styles");
   const [playAll, setPlayAll] = useState(false);
   const [animatedOnly, setAnimatedOnly] = useState(false);
   const categoryBar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const bar = categoryBar.current!;
+    const bar = categoryBar.current;
+    if (!bar) return;
     const strip = bar.firstElementChild!;
-    function updateEdges() {
+    const updateEdges = () => {
       const remaining = bar.scrollWidth - bar.clientWidth - bar.scrollLeft;
       bar.parentElement?.toggleAttribute("data-more-left", bar.scrollLeft > 1);
       bar.parentElement?.toggleAttribute("data-more-right", remaining > 1);
-    }
+    };
     const resize = new ResizeObserver(updateEdges);
     resize.observe(bar);
     resize.observe(strip);
@@ -271,7 +272,7 @@ export default function IconLibrary() {
     });
   }
 
-  const filtered = Boolean(query || category !== "All" || style !== "All styles" || animatedOnly);
+  const filtered = Boolean(query || selectedCategory !== "All" || style !== "All styles" || animatedOnly);
 
   function reset() {
     categoryBar.current?.scrollTo({ left: 0 });
@@ -282,10 +283,8 @@ export default function IconLibrary() {
   }
 
   return (
-    <>
-      <Hero />
       <section id="gallery" tabIndex={-1} className="px-4 pb-14 md:px-7" aria-label="Browse icons">
-        <div className="category-edges relative border-b border-[var(--app-border)]">
+        {!collection && <div className="category-edges relative border-b border-[var(--app-border)]">
           <div ref={categoryBar} className="overflow-x-auto overscroll-x-contain scroll-px-8 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Icon categories">
             <div className="flex w-max min-w-full gap-1">
               {["All", ...groups].map(group => (
@@ -302,7 +301,7 @@ export default function IconLibrary() {
               ))}
             </div>
           </div>
-        </div>
+        </div>}
         <div className="sticky top-16 z-30 bg-[var(--app-bg)] py-4">
           <span className="sr-only" role="status">
             {matches.length} {matches.length === 1 ? "icon" : "icons"}
@@ -333,6 +332,5 @@ export default function IconLibrary() {
           </div>
         )}
       </section>
-    </>
   );
 }

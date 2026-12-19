@@ -12,7 +12,7 @@
   <a href="https://github.com/Adochaure/PIX">GitHub</a>
 </p>
 
-**`pix-icons-lib`** renders pixel artwork as inline SVG in React. Choose from 542 icons, including interface controls, emoji, and two-color avatars. TypeScript declarations ship with the package.
+**`pix-icons-lib`** renders pixel artwork as inline SVG in React. Choose from 541 icons, including interface controls, emoji, and two-color avatars. TypeScript declarations ship with the package.
 
 [Quick start](#quick-start) · [Props](#props) · [Styles](#choose-a-style) · [Avatars](#two-color-avatars) · [Motion](#control-motion) · [TypeScript](#typescript) · [Troubleshooting](#troubleshooting)
 
@@ -94,7 +94,7 @@ export function Styles() {
 
 Omit `variant` to use color artwork where available. Passing `color` or `faceColor` switches automatic selection to mono. An explicit `variant="color"` keeps the original palette. Unsupported variants fall back to the base drawing.
 
-The aliases `heart-filled`, `star-filled`, and `bookmark-filled` always select solid. Together with the 542 registry entries, they give you 545 valid names.
+The aliases `heart-filled`, `star-filled`, and `bookmark-filled` always select solid. Together with the 541 registry entries, they give you 544 valid names.
 
 ## Two-color avatars
 
