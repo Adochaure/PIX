@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { iconRegistry } from "pix-icons-lib";
 
-export const origin = "https://pixicons.xyz";
+export const origin = "https://www.pixicons.xyz";
 export const logo = "/pix-logo.jpeg";
 export const previewBanner = "/preview_banner.webp";
 
