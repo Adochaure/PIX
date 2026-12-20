@@ -215,6 +215,10 @@ export function Portraits() {
 
 **I need a file for a design tool.** Open the gallery preview to copy SVG markup or download an SVG or PNG. PNG exports are static.
 
+## License
+
+The original PIX code and icon artwork are licensed under the [MIT License](LICENSE). Third-party artwork remains subject to its own terms. See the [third-party notices](THIRD_PARTY_NOTICES.txt).
+
 ## Artwork and support
 
 Third-party names and marks belong to their respective owners. Check [brand rights and usage](https://pixicons.xyz/docs#rights) and the `THIRD_PARTY_NOTICES.txt` file included in the package before reusing brand assets.

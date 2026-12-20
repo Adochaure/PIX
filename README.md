@@ -161,6 +161,10 @@ export function MenuItem({ icon, label, variant = "mono" }: MenuItemProps) {
 
 For a searchable picker, use [the registry example](https://pixicons.xyz/docs#types) to list icons and inspect available artwork.
 
+## License
+
+The original PIX code and icon artwork are licensed under the [MIT License](LICENSE). Third-party artwork remains subject to its own terms. See the [third-party notices](packages/pix-icons/THIRD_PARTY_NOTICES.txt).
+
 ## Artwork and brand rights
 
 Third-party marks belong to their respective owners. Inclusion in PIX does not imply endorsement or transfer trademark rights. Check the [brand usage guide](https://pixicons.xyz/docs#rights) and [third-party notices](packages/pix-icons/THIRD_PARTY_NOTICES.txt) for source and licensing information.

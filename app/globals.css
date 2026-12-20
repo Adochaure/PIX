@@ -273,6 +273,21 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .pix-faq::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 260ms cubic-bezier(.2, 0, .2, 1),
+        opacity 200ms ease, content-visibility 260ms allow-discrete;
+    }
+
+    .pix-faq[open]::details-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
   button, .pix-action, nav a, footer a, .pix-checkmark {
     transition: transform 260ms cubic-bezier(.2, .9, .3, 1.35), background-color 160ms ease,
       color 160ms ease, border-color 160ms ease;

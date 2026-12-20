@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { docs, pageMetadata } from "../site";
 import PageSchema from "../components/PageSchema";
 import Link from "next/link";
@@ -10,6 +12,8 @@ import Snippet from "./Snippet";
 
 export const metadata = pageMetadata(docs);
 
+const license = readFileSync(join(process.cwd(), "LICENSE"), "utf8");
+
 const topics = {
   start: "Quick start",
   api: "Props by example",
@@ -21,6 +25,7 @@ const topics = {
   types: "Advanced TypeScript",
   help: "Troubleshooting",
   rights: "Brand rights & usage",
+  license: "License",
 };
 
 const firstIcon = `import { Icon } from "pix-icons-lib";
@@ -215,9 +220,11 @@ export function SolidIcons() {
                 ["Why does the Face control do nothing?", "Choose an avatar and switch to Mono. The full-color drawing uses its own palette, and regular interface icons have no face layer."],
                 ["Why is my downloaded image static?", "PNG always captures a still frame. Select Animated and export SVG, or copy the animated React snippet. Check your device’s reduced motion setting too."],
               ].map(([question, answer]) => (
-                <details key={question} className="border border-[var(--app-border)] bg-white px-4">
+                <details key={question} className="pix-faq border border-[var(--app-border)] bg-white px-4">
                   <summary className="cursor-pointer py-3 font-medium">{question}</summary>
-                  <p className="pb-4 text-black/75">{answer}</p>
+                  <div className="overflow-hidden">
+                    <p className="pb-4 text-black/75">{answer}</p>
+                  </div>
                 </details>
               ))}
             </Topic>
@@ -251,6 +258,22 @@ export function SolidIcons() {
                   className="underline underline-offset-4" href="mailto:adityachaure6868@gmail.com?subject=PIX%20brand%20icon%20request">contact PIX</a> with
                 the icon name and a link to your brand guidelines.
               </p>
+            </Topic>
+            <Topic id="license">
+              <p>
+                The MIT License covers the original PIX code and icon artwork. You can use,
+                modify, and redistribute them, including in commercial projects. Include the
+                copyright and permission notices below with all copies or substantial portions.
+              </p>
+              <p>
+                For third-party logos and artwork, see{" "}
+                <a className="underline underline-offset-4" href="#rights">Brand rights &amp; usage</a>.
+              </p>
+              <div className="space-y-4 border border-[var(--app-border)] bg-white p-4 text-sm leading-relaxed">
+                {license.trim().split(/\r?\n\r?\n/).map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
             </Topic>
           </div>
         </article>

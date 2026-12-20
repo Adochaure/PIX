@@ -45,9 +45,9 @@ export default async function Navbar({ path = "/" }: { path?: "/" | "/docs" }) {
           <span className="hidden min-[375px]:inline">PIX</span>
         </Link>
         <div className="flex gap-2 text-control font-medium sm:gap-6">
-          {[["/", "Icons"], ["/docs", "Docs"]].map(([href, label]) => (
+          {[["/", "Icons"], ["/docs", "Docs"], ["/docs#license", "License"]].map(([href, label]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-              className="border-b-2 border-transparent py-1 text-black/65 hover:text-black aria-[current=page]:border-black aria-[current=page]:text-black">
+              className={`border-b-2 border-transparent py-1 text-black/65 hover:text-black aria-[current=page]:border-black aria-[current=page]:text-black ${href === "/docs#license" ? "hidden lg:block" : ""}`}>
               {label}
             </Link>
           ))}
@@ -56,7 +56,7 @@ export default async function Navbar({ path = "/" }: { path?: "/" | "/docs" }) {
           {socialLinks.map(({ label, href, icon }) => (
             <a key={label} href={href} target="_blank" rel="noreferrer"
               aria-label={label} title={label}
-              className="flex size-9 items-center justify-center hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] sm:size-8">
+              className={`${icon === "npm-square" ? "hidden lg:flex" : "flex"} size-9 items-center justify-center hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] sm:size-8`}>
               <Icon name={icon} animated={false} className="size-6 sm:size-5" />
             </a>
           ))}

@@ -28,11 +28,13 @@ export default function QuickAnswers() {
     <section aria-labelledby="questions" className="border-t border-[var(--app-border)] px-4 py-7 md:px-7">
       <h2 id="questions" className="mb-4 text-2xl">Using PIX icons</h2>
       {answers.map(({ question, answer, topic, link }) => (
-        <details key={topic} className="border-t border-[var(--app-border)] py-3">
+        <details key={topic} className="pix-faq border-t border-[var(--app-border)] py-3">
           <summary className="cursor-pointer font-medium">{question}</summary>
-          <p className="mt-2 max-w-prose leading-relaxed">{answer}{" "}
-            <Link className="underline underline-offset-4" href={`/docs#${topic}`}>{link}</Link>
-          </p>
+          <div className="overflow-hidden">
+            <p className="mt-2 max-w-prose leading-relaxed">{answer}{" "}
+              <Link className="underline underline-offset-4" href={`/docs#${topic}`}>{link}</Link>
+            </p>
+          </div>
         </details>
       ))}
     </section>
