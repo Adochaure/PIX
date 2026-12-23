@@ -12,9 +12,9 @@
   <a href="https://github.com/Adochaure/PIX">GitHub</a>
 </p>
 
-**`pix-icons-lib`** renders pixel artwork as inline SVG in React. Choose from 572 icons, including interface controls, emoji, and two-color avatars. TypeScript declarations ship with the package.
+**`pix-icons-lib`** is a React pixel icon library with **572 pixel art icons**. Use static and animated SVG icons in a Next.js app, a retro game menu, or an 8-bit dashboard. Each icon renders as inline SVG and supports TypeScript, plain CSS, and Tailwind CSS.
 
-[Quick start](#quick-start) · [Props](#props) · [Styles](#choose-a-style) · [Avatars](#two-color-avatars) · [Motion](#control-motion) · [TypeScript](#typescript) · [Troubleshooting](#troubleshooting)
+[Quick start](#quick-start) · [Collections](#pixel-icon-collections) · [Props](#props) · [Styles](#choose-a-style) · [Avatars](#two-color-avatars) · [Motion](#control-motion) · [TypeScript](#typescript) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -53,6 +53,21 @@ Add this rule to your app’s stylesheet.
 ```
 
 Using Tailwind CSS? Replace `my-icon` with `size-6 align-middle` and skip the CSS rule. The examples below use Tailwind sizing. You can substitute your own square CSS classes.
+
+## Pixel icon collections
+
+Browse the [pixel art gallery](https://pixicons.xyz/#gallery) to preview animations and compare monochrome, outline, solid, and full-color icons. Copy a React component or SVG markup, or download a static PNG.
+
+| Collection | What you’ll find |
+| --- | --- |
+| [Pixel UI icons](https://pixicons.xyz/icons/interface) | Navigation arrows, menus, buttons, form controls, loaders, and status indicators |
+| [Media icons](https://pixicons.xyz/icons/media) | Audio and video controls, microphones, brushes, and drawing tools |
+| [Work and education icons](https://pixicons.xyz/icons/work) | Files, folders, calendars, charts, books, and text editing tools |
+| [Technology icons](https://pixicons.xyz/icons/technology) | Devices, Wi-Fi, Git commands, chatbots, and AI tools |
+| [Lifestyle icons](https://pixicons.xyz/icons/lifestyle) | Shopping, payments, travel, maps, weather, and nature |
+| [Pixel logos](https://pixicons.xyz/icons/brands) | Social media icons, developer tools, programming languages, and brand logos |
+| [Pixel emoji](https://pixicons.xyz/icons/emojis) | Animated smileys, hand gestures, and chat reactions |
+| [Pixel avatars](https://pixicons.xyz/icons/avatars) | Customizable profile pictures, pixel portraits, anime characters, skulls, and animals |
 
 ## Props
 
