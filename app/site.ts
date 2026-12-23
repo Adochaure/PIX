@@ -10,7 +10,7 @@ export const tagline = "Pixel Icon Library";
 export const home = {
   path: "/",
   name: "PIX",
-  title: `PIX | ${tagline} for React`,
+  title: `${tagline} | PIX`,
   description: `PIX is a library of ${iconRegistry.length} pixel art icons for React, including animated icons and customizable avatars. Copy React code or download SVG and PNG files.`,
 };
 
@@ -43,6 +43,10 @@ export const collections = categories.map(([group, name, intro]) => {
   };
 });
 
+export function markdownPath(page: typeof home) {
+  return page.path === "/" ? "/index.md" : `${page.path}/index.md`;
+}
+
 export function pageMetadata(page: typeof home): Metadata {
   const { title, description, path } = page;
   const image = {
@@ -50,7 +54,7 @@ export function pageMetadata(page: typeof home): Metadata {
   };
   return {
     title, description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: { "text/markdown": markdownPath(page) } },
     openGraph: {
       title, description, url: path, siteName: "PIX", type: "website", images: [image],
     },

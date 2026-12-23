@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const answers = [
+export const answers = [
   {
     question: "What is PIX?",
     answer: "PIX is a pixel art icon library for React and a gallery of downloadable SVG and PNG files. Install pix-icons-lib in a React 18 or newer project to use the Icon component.",
@@ -26,10 +26,10 @@ const answers = [
 export default function QuickAnswers() {
   return (
     <section aria-labelledby="questions" className="border-t border-[var(--app-border)] px-4 py-7 md:px-7">
-      <h2 id="questions" className="mb-4 text-2xl">Using PIX icons</h2>
+      <h2 id="questions" className="mb-4 text-2xl">Frequently asked questions about PIX icons</h2>
       {answers.map(({ question, answer, topic, link }) => (
         <details key={topic} className="pix-faq border-t border-[var(--app-border)] py-3">
-          <summary className="cursor-pointer font-medium">{question}</summary>
+          <summary className="cursor-pointer font-medium"><h3 className="inline">{question}</h3></summary>
           <div className="overflow-hidden">
             <p className="mt-2 max-w-prose leading-relaxed">{answer}{" "}
               <Link className="underline underline-offset-4" href={`/docs#${topic}`}>{link}</Link>

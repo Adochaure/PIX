@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Icon, filledAliases, iconRegistry, selectArtwork, type IconGifGridItem, type IconName, type IconVariant } from "pix-icons-lib";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Icon, iconRegistry, selectArtwork, type IconGifGridItem, type IconName, type IconVariant } from "pix-icons-lib";
+import { aliases, matchesWords, normalize } from "../search";
 import Grid_icon, { type GalleryItem } from "./Grid_icon";
 import IconSearch from "./IconSearch";
 import { haptic } from "./haptics";
@@ -103,17 +104,6 @@ function StyleMenu({ style, onChange, animatedOnly, onAnimatedOnly }: {
   );
 }
 
-function normalize(text: string) {
-  return text.toLowerCase().replace(/[-_]+/g, " ").trim();
-}
-
-const aliases = new Map([...filledAliases].map(([alias, name]) => [name, normalize(alias)]));
-const brandKeywords: Record<string, string> = {
-  cpp: "cplusplus c plus plus",
-  csharp: "c sharp",
-  express: "expressjs",
-};
-
 function galleryItem(item: IconGifGridItem, variant: IconVariant, motion: boolean): GalleryItem {
   const stillSvg = selectArtwork(item, variant, false);
   const moving = selectArtwork(item, variant, true);
@@ -188,7 +178,12 @@ function variantExamples(item: IconGifGridItem) {
   return examples;
 }
 
+const subscribe = () => () => {};
+
 export default function IconLibrary({ collection }: { collection?: string }) {
+  // Render the same preview on the server and during hydration. The full registry
+  // is already available to the interactive gallery, including offscreen artwork.
+  const interactive = useSyncExternalStore(subscribe, () => true, () => false);
   const [query, setQuery] = useState("");
   const [selectedCategory, setCategory] = useState("All");
   const category = collection ?? selectedCategory;
@@ -226,11 +221,7 @@ export default function IconLibrary({ collection }: { collection?: string }) {
     if (style === "Color" && !item.colorSvg) continue;
     const alias = aliases.get(item.id);
     const aliasMatch = !!term && alias?.includes(term) && !normalize(item.id).includes(term);
-    if (words.length) {
-      const keywords = normalize([item.id, item.label, item.category, item.group, alias, brandKeywords[item.id]].join(" "));
-      const compactName = normalize(item.id).replaceAll(" ", "");
-      if (!words.every(word => keywords.includes(word) || compactName.includes(word))) continue;
-    }
+    if (words.length && !matchesWords(item, words)) continue;
 
     let variants: IconVariant[];
     if (style === "All styles") {
@@ -284,6 +275,7 @@ export default function IconLibrary({ collection }: { collection?: string }) {
 
   return (
       <section id="gallery" tabIndex={-1} className="px-4 pb-14 md:px-7" aria-label="Browse icons">
+        <h2 className="sr-only">{collection ? `Browse ${collection} icons` : "Search and preview pixel icons"}</h2>
         {!collection && <div className="category-edges relative border-b border-[var(--app-border)]">
           <div ref={categoryBar} className="overflow-x-auto overscroll-x-contain scroll-px-8 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Icon categories">
             <div className="flex w-max min-w-full gap-1">
@@ -319,9 +311,9 @@ export default function IconLibrary({ collection }: { collection?: string }) {
           </div>
           {filtered && <button className="px-1 py-1 text-caption font-medium text-black/65 underline underline-offset-4 hover:text-black" onClick={reset}>Reset</button>}
         </div>
-        {sections.map(({ group, items, examples }) => (
+        {(interactive ? sections : sections.slice(0, 1)).map(({ group, items, examples }) => (
           <Grid_icon key={`${category}-${group}-${style}-${animatedOnly}-${examples[0].id}`}
-            items={items} examples={examples} playAll={playAll} previewVariant={previewVariant} />
+            items={items} previewOnly={!interactive} examples={examples} playAll={playAll} previewVariant={previewVariant} />
         ))}
         {!matches.length && (
           <div className="flex flex-col items-center gap-3 border border-dashed border-black/30 px-4 py-12 text-center">

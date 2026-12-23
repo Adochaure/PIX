@@ -17,6 +17,7 @@ export type GalleryItem = IconGifGridItem & {
 };
 
 type IconGifGridProps = {
+  previewOnly: boolean;
   items: GalleryItem[][];
   examples: GalleryItem[];
   previewVariant: (source: IconGifGridItem, sample: GalleryItem, playAll: boolean) => GalleryItem;
@@ -130,6 +131,8 @@ function IconCard({
 
   const [visible, setVisible] = useState(false);
   const autoPlay = playAll && item.animated;
+  const resetOnLeave = item.id === "avatar-grinch-santa-hat" ||
+    item.category === "Skull Crew" || item.category === "Animal Reactions";
   useEffect(() => {
     const node = preview.current;
     if (!autoPlay || !node) return;
@@ -146,8 +149,14 @@ function IconCard({
       type="button"
       onClick={() => onSelect(item)}
       onPointerEnter={event => { if (event.pointerType !== "touch") previewMotion(); }}
+      onPointerLeave={resetOnLeave ? event => {
+        if (!event.currentTarget.matches(":focus-visible")) setPlaying(false);
+      } : undefined}
       onFocus={event => { if (event.currentTarget.matches(":focus-visible")) previewMotion(); }}
-      onAnimationIteration={autoPlay ? undefined : event => {
+      onBlur={resetOnLeave ? event => {
+        if (!event.currentTarget.matches(":hover")) setPlaying(false);
+      } : undefined}
+      onAnimationIteration={autoPlay || resetOnLeave ? undefined : event => {
         // The first frame marks the loop boundary. Other frames have staggered starts.
         if ((event.target as Element).matches(".pix-frame:not(:first-of-type)")) return;
         if (!event.currentTarget.matches(":hover, :focus-visible")) setPlaying(false);
@@ -340,7 +349,7 @@ function packTiles(items: GalleryItem[][]) {
   return packed;
 }
 
-export default function Grid_icon({ items, examples, playAll, previewVariant, className = "" }: IconGifGridProps) {
+export default function Grid_icon({ items, examples, playAll, previewVariant, previewOnly, className = "" }: IconGifGridProps) {
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const [activeExample, setActiveExample] = useState<string>();
   const sample = examples.find(item => item.example === activeExample);
@@ -373,7 +382,7 @@ export default function Grid_icon({ items, examples, playAll, previewVariant, cl
       <div
         className={`grid grid-cols-4 border-l border-[color:var(--app-border)] sm:grid-cols-6 lg:grid-cols-12 ${className}`}
       >
-        {tiles.map(cards => (
+        {(previewOnly ? tiles.slice(0, 24) : tiles).map(cards => (
           <div key={cards.map(item => item.example ?? item.variant).join("-") + cards[0].id} className={cards.length === 2 ? "col-span-2 grid grid-cols-2" : "min-w-0"}>
             {cards.map(item => (
               <IconCard key={item.variant} item={item} playAll={(playAll || !!sample?.animated) && !selectedItem} onSelect={setSelectedItem} />

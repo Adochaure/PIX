@@ -5,9 +5,11 @@ import { aiIcons } from "./icons_asset/categories/ai";
 import { aiInterfacesIcons } from "./icons_asset/categories/ai-interfaces";
 import { aiPlatformsIcons } from "./icons_asset/categories/ai-platforms";
 import { analyticsIcons } from "./icons_asset/categories/analytics";
+import { animalReactionIcons } from "./icons_asset/categories/animal-reactions";
 import { animeOriginalsIcons } from "./icons_asset/categories/anime-originals";
 import { audioAndVideoIcons } from "./icons_asset/categories/audio-and-video";
 import { birdsAndPigsIcons } from "./icons_asset/categories/birds-and-pigs";
+import { christmasIcons } from "./icons_asset/categories/christmas";
 import { cloudAndDatabasesIcons } from "./icons_asset/categories/cloud-and-databases";
 import { comicHeroesIcons } from "./icons_asset/categories/comic-heroes";
 import { connectivityIcons } from "./icons_asset/categories/connectivity";
@@ -34,6 +36,7 @@ import { operatingSystemsIcons } from "./icons_asset/categories/operating-system
 import { playbackIcons } from "./icons_asset/categories/playback";
 import { reactionsAndCommunityIcons } from "./icons_asset/categories/reactions-and-community";
 import { shoppingAndBillingIcons } from "./icons_asset/categories/shopping-and-billing";
+import { skullCrewIcons } from "./icons_asset/categories/skull-crew";
 import { smileysIcons } from "./icons_asset/categories/smileys";
 import { socialIcons } from "./icons_asset/categories/social";
 import { socialAndCommunitiesIcons } from "./icons_asset/categories/social-and-communities";
@@ -70,7 +73,10 @@ const groups = {
     cloudAndDatabasesIcons, designAndProductivityIcons, toolsIcons, operatingSystemsIcons, planetIcons,
   ],
   Emojis: [smileysIcons, handSignsIcons],
-  Avatars: [pixelPortraitsIcons, comicHeroesIcons, animeOriginalsIcons, birdsAndPigsIcons],
+  Avatars: [
+    pixelPortraitsIcons, comicHeroesIcons, animeOriginalsIcons, birdsAndPigsIcons,
+    christmasIcons, skullCrewIcons, animalReactionIcons,
+  ],
 };
 
 export const iconRegistry: IconGifGridItem[] = Object.entries(groups).flatMap(

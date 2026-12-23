@@ -1,4 +1,5 @@
 import { docs, home, origin, previewBanner } from "../site";
+import { answers } from "./QuickAnswers";
 
 export default function PageSchema({ page }: { page: typeof home }) {
   const url = new URL(page.path, origin).href;
@@ -15,7 +16,9 @@ export default function PageSchema({ page }: { page: typeof home }) {
       author: { "@type": "Person", name: "Aditya Chaure", alternateName: "Ado" },
     },
     {
-      "@type": guide ? "TechArticle" : "CollectionPage",
+      "@type": guide ? ["Article", "TechArticle"] : "CollectionPage",
+      ...(guide && { author: { "@type": "Person", name: "Aditya Chaure" } }),
+      ...(root && { hasPart: { "@id": `${url}#questions` } }),
       "@id": `${url}#page`, url, name: page.title, headline: page.title,
       description: page.description, inLanguage: "en", isPartOf: website,
       about: library, image: new URL(previewBanner, origin).href,
@@ -26,6 +29,13 @@ export default function PageSchema({ page }: { page: typeof home }) {
         })),
       } }),
     },
+    ...(root ? [{
+      "@type": "FAQPage", "@id": `${url}#questions`,
+      mainEntity: answers.map(({ question, answer }) => ({
+        "@type": "Question", name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    }] : []),
   ];
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json.replace(/</g, "\\u003c") }} />;

@@ -38,6 +38,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistPixelSquare.variable}`}>
+      <head>
+        <link rel="describedby" href="/llms.txt" type="text/plain" />
+      </head>
       <body id="top" className="font-sans text-base leading-relaxed">
         <InteractiveMain>{children}</InteractiveMain>
         <Analytics />

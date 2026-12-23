@@ -12,7 +12,7 @@
   <a href="https://github.com/Adochaure/PIX">GitHub</a>
 </p>
 
-PIX is a collection of **541 pixel icons** and a web gallery for trying them in different sizes, colors, and styles. Use the React package in an app, copy inline SVG for a web page, or download a PNG for a mockup.
+PIX is a collection of **572 pixel icons** and a web gallery for trying them in different sizes, colors, and styles. Use the React package in an app, copy inline SVG for a web page, or download a PNG for a mockup.
 
 ## Choose how to use PIX
 
@@ -68,9 +68,9 @@ With Tailwind CSS, use `className="size-6 align-middle"` instead. See the [packa
 | Interface | 149 | Media | 30 |
 | Work | 50 | Technology | 40 |
 | Lifestyle | 30 | Brands | 122 |
-| Emojis | 48 | Avatars | 72 |
+| Emojis | 48 | Avatars | 103 |
 
-The registry includes **97 icons with solid alternatives**, **242 with color artwork**, and **401 with motion**. These counts overlap. An icon can support several styles.
+The registry includes **97 icons with solid alternatives**, **273 with color artwork**, and **432 with motion**. These counts overlap. An icon can support several styles.
 
 ### Find, customize, and export
 

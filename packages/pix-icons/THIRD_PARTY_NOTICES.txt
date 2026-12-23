@@ -1,3 +1,9 @@
+The Grinch (avatar-grinch-santa-hat)
+
+This portrait depicts the Grinch. PIX has not verified permission to distribute
+the character. The PIX MIT license grants no rights to third-party characters.
+https://www.drseuss.com/terms-of-use
+
 Pixel adaptations of Devicon v2.17.0
 https://github.com/devicons/devicon/tree/v2.17.0
 
