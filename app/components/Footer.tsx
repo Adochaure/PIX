@@ -11,9 +11,30 @@ const socialLinks = [
 
 const boxClass = "grid size-16 shrink-0 place-items-center border-r border-[var(--app-border)] transition-colors hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] lg:size-20";
 
+export function UsefulShelfBadge() {
+  return (
+    <a
+      href="https://usefulshelf.co/?utm_source=pixicons.xyz&utm_medium=referral&utm_campaign=badge&utm_content=lime"
+      target="_blank"
+      rel="nofollow noopener"
+    >
+      <Image
+        unoptimized
+        src="https://usefulshelf.co/badge/usefulshelf.svg?theme=lime"
+        alt="Featured on UsefulShelf"
+        width={248}
+        height={66}
+      />
+    </a>
+  );
+}
+
 export default function Footer() {
   return (
     <footer className="mt-auto border-t-1 border-[var(--app-border)] bg-[var(--app-bg)] font-display text-black">
+      <div className="flex justify-center border-b border-[var(--app-border)] py-3">
+        <UsefulShelfBadge />
+      </div>
       <div className="flex flex-wrap items-stretch justify-center border-b border-[var(--app-border)] lg:flex-nowrap lg:justify-start">
         <Link href="/" aria-label="PIX home" className={`${boxClass} relative footer-logo`}>
           <Image unoptimized src={logo} alt="" fill className="object-cover" />
@@ -45,6 +66,7 @@ export default function Footer() {
           <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center border border-l-0 border-[var(--app-border)] lg:hidden"><Icon name="planet-mars" animated={false} className="size-6" /></span>
         </nav>
       </div>
+      
     </footer>
   );
 }
