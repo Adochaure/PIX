@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { IconName } from "../../iconTypes";
 import type { IconGifGridItem } from "../../types";
 
@@ -15,30 +15,36 @@ const motion = `
 @keyframes pixHeartbeat { 0%,42%,100% { transform:scale(1) } 15% { transform:scale(1.12) } 28% { transform:scale(.96) } 35% { transform:scale(1.06) } }
 @media (prefers-reduced-motion: no-preference) {
   .ar-motion .ar-star, .ar-motion .ar-beat, .ar-motion .ar-blink { transform-box:fill-box;transform-origin:center }
-  .ar-motion .ar-star { animation:pixTwinkle 1.5s steps(4) infinite }
-  .ar-motion .ar-drip { animation:pixTeardrop 1.4s steps(10) infinite }
-  .ar-motion .ar-cry { animation:pixSob 1.1s steps(3) infinite }
-  .ar-motion .ar-wail { transform-box:fill-box;transform-origin:50% 0;animation:pixWail 1.1s steps(4) infinite }
-  .ar-motion .ar-blink { animation:pixBlink 2.8s steps(2) infinite }
-  .ar-motion .ar-puff { animation:pixBreathe 2.5s steps(2) infinite }
-  .ar-motion .ar-shake { animation:pixTremble .46s steps(1) infinite }
-  .ar-motion .ar-beat { animation:pixHeartbeat 1.55s steps(3) infinite }
+  .ar-motion .ar-star { animation:pixTwinkle calc(1.5s / var(--pix-speed, 1)) steps(4) infinite }
+  .ar-motion .ar-drip { animation:pixTeardrop calc(1.4s / var(--pix-speed, 1)) steps(10) infinite }
+  .ar-motion .ar-cry { animation:pixSob calc(1.1s / var(--pix-speed, 1)) steps(3) infinite }
+  .ar-motion .ar-wail { transform-box:fill-box;transform-origin:50% 0;animation:pixWail calc(1.1s / var(--pix-speed, 1)) steps(4) infinite }
+  .ar-motion .ar-blink { animation:pixBlink calc(2.8s / var(--pix-speed, 1)) steps(2) infinite }
+  .ar-motion .ar-puff { animation:pixBreathe calc(2.5s / var(--pix-speed, 1)) steps(2) infinite }
+  .ar-motion .ar-shake { animation:pixTremble calc(.46s / var(--pix-speed, 1)) steps(1) infinite }
+  .ar-motion .ar-beat { animation:pixHeartbeat calc(1.55s / var(--pix-speed, 1)) steps(3) infinite }
 }`;
 
+function ReactionArtwork({ drawing, animated = false, speed = 1 }: {
+  drawing: ReactNode;
+  animated?: boolean;
+  speed?: number;
+}) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 96 96"
+      shapeRendering="crispEdges" overflow="hidden" className={animated ? "ar-motion" : undefined}>
+      {animated && <style>{motion}</style>}
+      {speed === 1 ? drawing : <g style={{ "--pix-speed": speed } as CSSProperties}>{drawing}</g>}
+    </svg>
+  );
+}
+
 function portrait(id: IconName, label: string, color: ReactNode, mono: ReactNode): IconGifGridItem {
-  function artwork(drawing: ReactNode, animated = false) {
-    return (
-      <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 96 96"
-        shapeRendering="crispEdges" overflow="hidden" className={animated ? "ar-motion" : undefined}>
-        {animated && <style>{motion}</style>}
-        {drawing}
-      </svg>
-    );
-  }
   return {
     id, label, category: "Animal Reactions",
-    svg: artwork(mono), colorSvg: artwork(color),
-    motionSvg: artwork(mono, true), motionColorSvg: artwork(color, true),
+    svg: <ReactionArtwork drawing={mono} />, colorSvg: <ReactionArtwork drawing={color} />,
+    motionSvg: <ReactionArtwork drawing={mono} animated />,
+    motionColorSvg: <ReactionArtwork drawing={color} animated />,
   };
 }
 
@@ -71,10 +77,10 @@ const cat = portrait("avatar-animal-cat", "Furious tabby cat",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#fffdf4" d="M4 33H5V34H6V35H8V36H6V37H5V38H4V36H2V35H4Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#fffdf4" d="M75 3H76V5H77V6H76V8H75V7H74V5H75Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="#fffdf4" d="M90 66H91V68H92V69H94V70H92V71H91V73H90V72H89V71H88V70H87V69H89V67H90Z" />
     </g>
   </>,
@@ -97,11 +103,11 @@ const cat = portrait("avatar-animal-cat", "Furious tabby cat",
       <path fill="var(--avatar-ink,#0a1920)" d="M4 32H5V34H4ZM7 35H8V36H7ZM3 36H4V37H3ZM4 37H5V39H4Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M4 34H6V35H7V36H6V37H4V36H2V35H4Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M75 3H76V5H75ZM73 5H74V6H73ZM77 5H78V6H77ZM77 6V7H76V6ZM76 7V9H75V7Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M74 5H77V6H76V7H74Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M90 65H91V68H89V67H90ZM89 68V69H88V68ZM91 68H92V69H91ZM86 69H87V70H86ZM93 69H94V70H93ZM88 70H89V71H88ZM90 72H91V74H90Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M89 68H91V69H93V70H92V71H91V72H89V70H87V69H89Z" />
     </g>
@@ -133,19 +139,19 @@ const rabbit = portrait("avatar-animal-rabbit", "Love-struck rabbit",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#fffad0" d="M9 28H11V30H13V31H12V32H11V34H10V33H9V32H8V31H7V30H9Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#fffad0" d="M89 21H90V23H91V24H92V25H93V27H92V28H91V29H90V31H89V29H88V27H86V25H88V24H89Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="#fffad0" d="M42 13H43V14H44V15H45V16H44V17H43V18H42V16H40V15H42Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="#fffad0" d="M3 68H4V70H5V71H7V72H5V73H4V75H3V73H2V72H0V71H2V70H3Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.12s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.12s / var(--pix-speed, 1))" }}>
       <path fill="#fffad0" d="M61 63H62V65H63V66H62V68H61V66H60V65H61Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.40s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.40s / var(--pix-speed, 1))" }}>
       <path fill="#fffad0" d="M32 89H34V90H35V91H36V92H34V94H33V93H32V92H30V91H31V90H32Z" />
     </g>
   </>,
@@ -164,23 +170,23 @@ const rabbit = portrait("avatar-animal-rabbit", "Love-struck rabbit",
       <path fill="var(--avatar-ink,#0a1920)" d="M10 27H11V29H9V28H10ZM9 29V30H8V29ZM11 29H12V30H11ZM8 30V31H6V30ZM12 30H14V31H12ZM9 33H11V34H9Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M9 29H11V30H12V32H11V33H9V32H8V30H9Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M89 20H90V22H91V23H89ZM89 23V24H88V23ZM88 24V25H87V24ZM87 25V27H85V25ZM91 24H92V25H91ZM93 25H94V27H92V26H93ZM87 27H88V28H87ZM92 27V28H91V27ZM88 28H89V29H88ZM89 29H91V30H90V32H89Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M89 23H91V25H93V26H92V27H91V29H89V28H88V27H87V25H88V24H89Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M42 12H43V14H42ZM42 14V15H41V14ZM45 15H46V16H45ZM41 16H44V17H43V19H42V17H41Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M42 14H44V15H45V16H40V15H42Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M3 67H4V70H3ZM4 70H5V71H4ZM0 71H1V72H0ZM1 72H2V73H1ZM6 71H7V72H6ZM2 73H4V76H3V74H2ZM4 72H5V73H4Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M2 70H4V71H6V72H4V73H2V72H1V71H2Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.12s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.12s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M61 63H62V65H61ZM60 66H62V69H61V67H60Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M60 65H63V66H60Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.40s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.40s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M33 88H34V90H32V89H33ZM32 90V91H31V90ZM31 91V92H30V91ZM35 91H36V92H35ZM32 93H34V95H33V94H32Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M32 90H35V92H34V93H32V92H31V91H32Z" />
     </g>
@@ -219,17 +225,17 @@ const penguin = portrait("avatar-animal-penguin", "Stunned penguin",
       <path fill="#c7d3f7" d="M11 36H12V40H11Z" />
       <path fill="#534474" d="M14 38H15V39H16V43H15V44H13V43H12V41H13V40H14Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.34s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.34s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M81 55H83V56H84V58H82V59H81ZM84 58H85V61H82V60H84Z" />
       <path fill="#c7d3f7" d="M82 58H83V60H82Z" />
       <path fill="#fffdf4" d="M83 58H84V60H83Z" />
       <path fill="#534474" d="M85 58H86V59H87V62H86V61H85Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.68s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.68s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M88 65H89V66H90V69H89V68H88Z" />
       <path fill="#534474" d="M90 67H92V69H91V68H90Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.02s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.02s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M25 67H27V71H26V70H24V69H25ZM26 71V72H24V71Z" />
       <path fill="#c7d3f7" d="M24 70H25V71H24Z" />
       <path fill="#fffdf4" d="M25 70H26V71H25Z" />
@@ -238,7 +244,7 @@ const penguin = portrait("avatar-animal-penguin", "Stunned penguin",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#c5e7ff" d="M5 41H6V42H7V43H8V44H7V45H6V46H5V44H3V43H4V42H5Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#c5e7ff" d="M73 13H74V15H75V17H74V19H73V17H72V15H73Z" />
     </g>
   </>,
@@ -263,14 +269,14 @@ const penguin = portrait("avatar-animal-penguin", "Stunned penguin",
       <path fill="var(--avatar-ink,#0a1920)" d="M13 32H15V38H14V40H13V37H14V35H12V33H13ZM12 35V36H11V35ZM11 36V40H13V41H10V39H9V38H10V36Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M12 35H14V37H13V40H11V36H12Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.34s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.34s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M81 55H83V56H84V58H82V59H81ZM84 58H85V61H82V60H84Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M82 58H84V60H82Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.68s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.68s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M88 65H89V66H90V69H89V68H88Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.02s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.02s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M25 67H27V71H26V70H24V69H25ZM26 71V72H24V71Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M24 70H26V71H24Z" />
     </g>
@@ -278,7 +284,7 @@ const penguin = portrait("avatar-animal-penguin", "Stunned penguin",
       <path fill="var(--avatar-ink,#0a1920)" d="M5 40H6V41H7V42H5ZM5 42V43H4V42ZM4 43V44H3V43ZM7 43H8V44H7ZM7 44V45H6V47H5V44Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M5 42H7V44H4V43H5Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M73 13H74V15H73ZM71 15H72V16H71ZM74 16H75V17H74ZM74 17V19H73V17Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M72 15H75V16H74V17H72Z" />
     </g>
@@ -292,16 +298,16 @@ const raccoon = portrait("avatar-animal-raccoon", "Sleep-deprived raccoon",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#ffefba" d="M4 10H5V11H6V13H5V14H4V13H3V11H4Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#ffefba" d="M42 5H43V7H44V8H46V9H44V10H43V12H42V10H41V9H40V8H42Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="#ffefba" d="M55 17H56V18H57V19H56V20H54V18H55Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="#ffefba" d="M82 8H84V10H86V11H84V13H82V12H81V11H80V10H82Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.12s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.12s / var(--pix-speed, 1))" }}>
       <path fill="#ffefba" d="M92 34H93V38H92V37H91V35H92Z" />
     </g>
     <g className="ar-puff">
@@ -332,19 +338,19 @@ const raccoon = portrait("avatar-animal-raccoon", "Sleep-deprived raccoon",
       <path fill="var(--avatar-ink,#0a1920)" d="M4 10H5V11H4ZM4 11V13H3V11ZM4 13H5V15H4Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M4 11H6V13H4Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M42 5H43V7H42ZM42 7V8H41V7ZM39 8H40V9H39ZM45 8H46V9H45ZM45 9V10H44V9ZM44 10V11H43V13H42V10Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M42 7H44V8H45V9H44V10H41V9H40V8H42Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M55 17H56V18H55ZM56 18H57V19H56ZM53 18H54V19H53ZM54 19H56V20H54Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M54 18H56V19H54Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M82 8H84V9H82ZM82 9V10H81V9ZM84 9H85V10H84ZM79 10H80V11H79ZM86 10H87V11H86ZM81 11H82V12H81ZM82 12H84V13H82ZM84 11H85V12H84Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M82 9H84V10H86V11H84V12H82V11H80V10H82Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.12s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.12s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M92 34H93V35H92ZM93 35H94V37H93ZM90 36H91V37H90ZM91 37H93V38H91Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M91 35H93V37H91Z" />
     </g>
@@ -373,13 +379,13 @@ const duck = portrait("avatar-animal-duck", "Scheming duck",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#f497ec" d="M10 26H12V27H13V28H14V29H12V31H10V29H8V28H9V27H10Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#f497ec" d="M78 6H79V7H81V8H80V9H79V10H78V8H77V7H78Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="#f497ec" d="M88 14H89V17H90V18H91V19H92V20H90V21H89V24H88V22H87V21H86V20H84V19H86V18H87V16H88Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="#f497ec" d="M38 8H40V9H41V10H40V11H38V10H37V9H38Z" />
     </g>
     <g className="ar-puff">
@@ -401,7 +407,7 @@ const duck = portrait("avatar-animal-duck", "Scheming duck",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#fffdf4" d="M64 31H65V32H66V33H68V34H66V35H65V37H64V35H63V34H62V33H64Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#fffdf4" d="M21 55H25V56H24V57H22V56H21Z" />
     </g>
   </>,
@@ -410,15 +416,15 @@ const duck = portrait("avatar-animal-duck", "Scheming duck",
       <path fill="var(--avatar-ink,#0a1920)" d="M11 25H12V27H10V26H11ZM10 27V28H9V27ZM12 27H13V28H12ZM9 28V29H8V28ZM13 28H15V29H13ZM9 29H10V30H9ZM10 30H12V31H10Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M10 27H12V28H13V29H12V30H10V29H9V28H10Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M78 5H79V6H80V7H78ZM80 7H81V8H80ZM76 7H77V8H76ZM77 8H80V9H79V11H78V9H77Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M77 7H80V8H77Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M88 13H89V17H87V16H88ZM87 17V18H86V17ZM89 17H90V18H89ZM86 18V19H85V18ZM90 18H92V19H93V20H91V19H90ZM85 19V20H84V19ZM91 20V21H90V20ZM86 20H87V21H86ZM90 21V22H89V21ZM89 22V25H88V23H87V22Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M87 17H89V18H90V19H91V20H90V21H89V22H87V20H85V19H86V18H87Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M38 7H39V8H40V9H38ZM36 9H37V10H36ZM41 9H42V10H41ZM38 11H39V12H38Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M37 9H41V10H40V11H38V10H37Z" />
     </g>
@@ -436,7 +442,7 @@ const duck = portrait("avatar-animal-duck", "Scheming duck",
       <path fill="var(--avatar-ink,#0a1920)" d="M64 30H65V31H66V32H64ZM64 32V33H63V32ZM61 33H62V34H61ZM67 33H68V34H67ZM67 34V35H66V34ZM66 35V36H65V37H64V35Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M64 32H66V33H67V34H66V35H63V34H62V33H64Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M22 54H24V55H22ZM22 55V56H21V55ZM24 55H25V56H24Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M22 55H24V57H22Z" />
     </g>
@@ -450,16 +456,16 @@ const shiba = portrait("avatar-animal-shiba", "Howling Shiba Inu",
     <g className="ar-star" style={{ animationDelay: "0.00s" }}>
       <path fill="#ffdb6a" d="M8 29H9V31H10V32H12V33H10V35H9V37H8V34H7V33H5V32H7V31H8Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="#ffdb6a" d="M78 7H79V9H80V11H79V13H78V11H77V9H78Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="#ffdb6a" d="M86 42H88V44H89V45H91V46H89V47H88V49H87V50H86V48H85V47H84V46H83V45H85V44H86Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="#ffdb6a" d="M10 74H12V75H13V76H12V78H10V77H9V75H10Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.12s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.12s / var(--pix-speed, 1))" }}>
       <path fill="#ffdb6a" d="M36 3H37V5H38V6H37V8H36V6H35V5H36Z" />
     </g>
     <g className="ar-cry">
@@ -481,18 +487,18 @@ const shiba = portrait("avatar-animal-shiba", "Howling Shiba Inu",
         <path fill="#161021" d="M14 47H15V51H14V52H12V49H13V48H14Z" />
         <path fill="#534474" d="M14 51H15V54H14Z" />
       </g>
-      <g className="ar-drip" style={{ animationDelay: "-0.34s" }}>
+      <g className="ar-drip" style={{ animationDelay: "calc(-0.34s / var(--pix-speed, 1))" }}>
         <path fill="#161021" d="M64 54H65V56H66V57H64ZM64 57V58H63V57ZM66 57H67V61H64V59H66Z" />
         <path fill="#fffdf4" d="M64 57H66V59H65V58H64Z" />
         <path fill="#c7d3f7" d="M64 58H65V59H64Z" />
         <path fill="#534474" d="M67 58H68V59H69V62H68V61H67Z" />
       </g>
-      <g className="ar-drip" style={{ animationDelay: "-0.68s" }}>
+      <g className="ar-drip" style={{ animationDelay: "calc(-0.68s / var(--pix-speed, 1))" }}>
         <path fill="#161021" d="M68 48H69V49H70V50H68Z" />
         <path fill="#534474" d="M70 49H71V50H72V51H70Z" />
         <path fill="#c7d3f7" d="M69 50H70V51H69Z" />
       </g>
-      <g className="ar-drip" style={{ animationDelay: "-1.02s" }}>
+      <g className="ar-drip" style={{ animationDelay: "calc(-1.02s / var(--pix-speed, 1))" }}>
         <path fill="#161021" d="M9 40H10V42H9V43H7V42H8V41H9Z" />
         <path fill="#534474" d="M8 43H10V44H9V45H8Z" />
       </g>
@@ -506,19 +512,19 @@ const shiba = portrait("avatar-animal-shiba", "Howling Shiba Inu",
       <path fill="var(--avatar-ink,#0a1920)" d="M8 28H9V30H10V31H8ZM5 32H6V33H5ZM6 33H7V34H6ZM11 32H13V33H11ZM11 33V34H10V33ZM7 34H10V35H9V38H8V35H7Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M7 31H10V32H11V33H10V34H7V33H6V32H7Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.28s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.28s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M78 7H79V8H80V9H78ZM80 9H81V11H80ZM76 10H77V11H76ZM80 11V12H79V14H78V11Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M77 9H80V11H77Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.56s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.56s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M86 40H87V41H88V43H86ZM86 43V44H85V43ZM85 44V45H84V44ZM84 45V46H82V45ZM84 46H85V47H84ZM90 45H92V46H90ZM90 46V47H89V46ZM85 47H86V48H85ZM89 47V48H88V47ZM86 48H88V50H87V51H86Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M86 43H88V44H89V45H90V46H89V47H88V48H86V47H85V46H84V45H85V44H86Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-0.84s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-0.84s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-face,#eeffd9)" d="M10 74H12V75H13V76H12V77H10V76H9V75H10Z" />
       <path fill="var(--avatar-ink,#0a1920)" d="M9 76H10V77H9ZM10 77H12V78H10ZM12 76H13V77H12Z" />
     </g>
-    <g className="ar-star" style={{ animationDelay: "-1.12s" }}>
+    <g className="ar-star" style={{ animationDelay: "calc(-1.12s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M36 3H37V5H36ZM36 6H37V8H36Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M35 5H38V6H35Z" />
     </g>
@@ -533,14 +539,14 @@ const shiba = portrait("avatar-animal-shiba", "Howling Shiba Inu",
       <g className="ar-drip" style={{ animationDelay: "0.00s" }}>
         <path fill="var(--avatar-ink,#0a1920)" d="M14 47H15V51H14V52H12V49H13V48H14Z" />
       </g>
-      <g className="ar-drip" style={{ animationDelay: "-0.34s" }}>
+      <g className="ar-drip" style={{ animationDelay: "calc(-0.34s / var(--pix-speed, 1))" }}>
         <path fill="var(--avatar-ink,#0a1920)" d="M64 54H65V56H66V57H64ZM64 57V58H63V57ZM66 57H67V61H64V59H66Z" />
         <path fill="var(--avatar-face,#eeffd9)" d="M64 57H66V59H64Z" />
       </g>
-      <g className="ar-drip" style={{ animationDelay: "-0.68s" }}>
+      <g className="ar-drip" style={{ animationDelay: "calc(-0.68s / var(--pix-speed, 1))" }}>
         <path fill="var(--avatar-ink,#0a1920)" d="M68 48H69V49H70V51H69V50H68Z" />
       </g>
-      <g className="ar-drip" style={{ animationDelay: "-1.02s" }}>
+      <g className="ar-drip" style={{ animationDelay: "calc(-1.02s / var(--pix-speed, 1))" }}>
         <path fill="var(--avatar-ink,#0a1920)" d="M9 40H10V42H9V43H7V42H8V41H9Z" />
       </g>
       <path fill="var(--avatar-ink,#0a1920)" d="M85 73H86V76H85V75H83V74H85ZM83 75V76H81V75ZM81 76V77H79V78H76V77H78V76ZM86 76H87V79H88V81H87V82H85V81H86ZM76 78V79H73V78ZM8 78H11V79H13V80H8ZM73 79V80H71V81H67V80H70V79ZM8 80V83H7V80ZM13 80H16V81H13ZM16 81H20V82H24V83H29V84H53V83H59V84H54V85H42V86H40V85H28V84H23V83H19V82H16ZM67 81V82H64V83H59V82H63V81ZM85 82V83H83V82ZM7 83V85H10V86H13V87H17V88H21V89H25V90H20V89H16V88H12V87H9V86H6V83ZM83 83V84H81V83ZM81 84V85H79V86H76V85H78V84ZM76 86V87H74V88H71V89H67V88H70V87H73V86ZM44 88H50V91H57V90H63V91H58V92H50V99H37V92H31V91H25V90H32V91H37V89H44ZM47 89H46V90H38V98H49V89ZM67 89V90H63V89ZM40 92H48V93H40Z" />
@@ -574,47 +580,47 @@ const frog = portrait("avatar-animal-frog", "Nervous frog in the rain",
       <path fill="#c7d3f7" d="M6 39H7V43H6Z" />
       <path fill="#534474" d="M9 41H10V42H11V47H10V48H9V47H8V44H9Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.34s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.34s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M32 44H33V45H34V48H33V47H31V45H32ZM33 48V49H31V48Z" />
       <path fill="#c7d3f7" d="M31 47H32V48H31Z" />
       <path fill="#fffdf4" d="M32 47H33V48H32Z" />
       <path fill="#534474" d="M33 48H35V51H33Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.68s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.68s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M89 34H91V36H92V40H91V37H89ZM89 37V41H88V37ZM89 41H90V42H89ZM90 42H91V41H92V43H90Z" />
       <path fill="#fffdf4" d="M89 37H91V40H92V41H90V39H89Z" />
       <path fill="#c7d3f7" d="M89 39H90V41H89ZM90 41H91V42H90Z" />
       <path fill="#534474" d="M92 39H94V40H95V44H93V43H92Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.02s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.02s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M85 50H87V51H88V55H86V54H85Z" />
       <path fill="#534474" d="M88 53H90V56H88Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.36s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.36s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M17 56H18V61H17V60H16V59H15V58H16V57H17ZM14 60H15V62H14ZM15 62H17V63H15Z" />
       <path fill="#c7d3f7" d="M15 59H16V62H15Z" />
       <path fill="#fffdf4" d="M16 60H17V62H16Z" />
       <path fill="#534474" d="M17 61H18V62H19V64H18V65H17V64H16V63H17Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.70s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.70s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M66 22H68V24H65V23H66ZM65 25H67V26H65Z" />
       <path fill="#c7d3f7" d="M65 24H66V25H65Z" />
       <path fill="#fffdf4" d="M66 24H67V25H66Z" />
       <path fill="#534474" d="M67 25H68V27H67V28H66V26H67Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-2.04s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-2.04s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M6 4H9V5H8V9H7V7H5V5H6ZM5 7V10H4V7ZM7 9V10H6V9ZM5 10H6V11H5Z" />
       <path fill="#c7d3f7" d="M5 7H6V10H5Z" />
       <path fill="#fffdf4" d="M6 7H7V9H6Z" />
       <path fill="#534474" d="M7 9H9V13H6V10H7Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-2.38s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-2.38s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M51 20H53V26H50V25H52V24H51V23H50V22H51ZM49 24H50V25H49Z" />
       <path fill="#c7d3f7" d="M50 23H51V25H50Z" />
       <path fill="#fffdf4" d="M51 24H52V25H51Z" />
       <path fill="#534474" d="M53 25H54V28H52V26H53Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-2.72s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-2.72s / var(--pix-speed, 1))" }}>
       <path fill="#161021" d="M75 70H77V71H78V72H76V73H75ZM78 73H79V75H76V74H78Z" />
       <path fill="#fffdf4" d="M76 72H78V74H77V73H76Z" />
       <path fill="#534474" d="M78 72H80V73H81V75H79V73H78Z" />
@@ -637,34 +643,34 @@ const frog = portrait("avatar-animal-frog", "Nervous frog in the rain",
       <path fill="var(--avatar-ink,#0a1920)" d="M8 35H9V36H10V41H9V44H8V45H6V44H5V39H6V43H8V40H9V38H7V36H8ZM7 38V39H6V38Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M7 38H9V40H8V43H6V39H7Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.34s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.34s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M32 44H33V45H34V48H33V47H31V45H32ZM33 48V49H31V48Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M31 47H33V48H31Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-0.68s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-0.68s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M89 34H91V36H92V40H91V37H89ZM89 37V41H88V37ZM89 41H92V43H90V42H89Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M89 37H91V40H92V41H89Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.02s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.02s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M85 50H87V51H88V55H86V54H85Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.36s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.36s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M17 56H18V61H17V60H15V58H16V57H17ZM15 60V62H14V60ZM15 62H17V63H15Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M15 60H17V62H15Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-1.70s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-1.70s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M66 22H68V24H65V23H66ZM65 25H67V26H65Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M65 24H67V25H65Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-2.04s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-2.04s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M6 4H9V5H8V9H7V7H5V5H6ZM5 7V9H7V10H6V11H5V10H4V7Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M5 7H7V9H5Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-2.38s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-2.38s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M51 20H53V26H50V25H52V24H50V22H51ZM50 24V25H49V24Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M50 24H52V25H50Z" />
     </g>
-    <g className="ar-drip" style={{ animationDelay: "-2.72s" }}>
+    <g className="ar-drip" style={{ animationDelay: "calc(-2.72s / var(--pix-speed, 1))" }}>
       <path fill="var(--avatar-ink,#0a1920)" d="M75 70H77V71H78V72H76V73H75ZM78 73H79V75H76V74H78Z" />
       <path fill="var(--avatar-face,#eeffd9)" d="M76 72H78V74H76Z" />
     </g>

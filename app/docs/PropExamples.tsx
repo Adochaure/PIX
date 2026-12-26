@@ -52,6 +52,12 @@ const lessons: Lesson[] = [
     after: { name: "emoji-joy", animated: false },
   },
   {
+    prop: "speed", title: "Adjust animation speed", type: "number · defaults to 1",
+    hint: "Use a positive multiplier. The cat on the left moves at half speed and the one on the right moves at double speed.",
+    before: { name: "avatar-pet-startled-cat", speed: 0.5, className: "size-12" },
+    after: { name: "avatar-pet-startled-cat", speed: 2, className: "size-12" },
+  },
+  {
     prop: "occurrence", title: "Show the icon", type: "number · defaults to 0",
     hint: "You can skip this prop. Only 0 displays an icon. To show two stars, render two Icon components.",
     before: { name: "star", occurrence: 1, animated: false },

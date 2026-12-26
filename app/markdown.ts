@@ -68,7 +68,7 @@ ${docs.description}
 
 ## Find and export icons
 
-Press / in the [gallery](${origin}/#gallery) to search. Choose a collection and style, then select a tile. Hover or focus to preview motion. Set the colors and choose Static or Animated when available. Copy JSX or SVG, download a vector SVG, or save a static PNG.
+Press / in the [gallery](${origin}/#gallery) to search. Choose a collection and style, then select a tile. Hover or focus to preview motion. Set the colors and choose Static or Animated when available. Copy JSX or SVG, download a vector SVG, or save a static PNG or transparent GIF. Animated GIFs loop at the selected speed.
 
 ## Search API and MCP
 

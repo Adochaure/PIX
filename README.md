@@ -12,7 +12,7 @@
   <a href="https://github.com/Adochaure/PIX">GitHub</a>
 </p>
 
-PIX is a collection of **572 pixel icons** and a web gallery for trying them in different sizes, colors, and styles. Use the React package in an app, copy inline SVG for a web page, or download a PNG for a mockup.
+PIX is a collection of **592 pixel icons** and a web gallery for trying them in different sizes, colors, and styles. Use the React package in an app, copy inline SVG for a web page, or download a PNG for a mockup.
 
 ## Choose how to use PIX
 
@@ -67,17 +67,21 @@ With Tailwind CSS, use `className="size-6 align-middle"` instead. See the [packa
 | --- | ---: | --- | ---: |
 | Interface | 149 | Media | 30 |
 | Work | 50 | Technology | 40 |
-| Lifestyle | 30 | Brands | 122 |
-| Emojis | 48 | Avatars | 103 |
+| Lifestyle | 30 | Brands | 113 |
+| Emojis | 48 | Avatars | 132 |
 
-The registry includes **97 icons with solid alternatives**, **273 with color artwork**, and **432 with motion**. These counts overlap. An icon can support several styles.
+The registry includes **97 icons with solid alternatives**, **293 with color artwork**, and **461 with motion**. These counts overlap. An icon can support several styles.
+
+Search for `pets` in [Avatars](https://pixicons.xyz/icons/avatars) to meet 12 animated animals. Try `avatar-pet-cat` for a wave or `avatar-pet-startled-cat` for a double take.
+
+Search for `planet` in [Avatars](https://pixicons.xyz/icons/avatars) to find 17 rotating worlds. The set includes the eight Solar System planets, Pluto, and eight original designs.
 
 ### Find, customize, and export
 
 1. Open [pixicons.xyz](https://pixicons.xyz) and press `/` to focus search. Search for a name like `crown`, `emoji-joy`, or `avatar-ember`.
 2. Choose a category or open **All styles**. Turn on **Animated only** to narrow results to artwork with motion.
 3. Open a tile. Pick a style, try the light and dark previews, and adjust the ink. In **Mono**, avatars also have a separate face color.
-4. Copy React code or SVG markup, or download a file. SVG can include animation. PNG is always a still image.
+4. Copy React code or SVG markup, or download a file. Choose **Animated** and a speed for a looping transparent GIF or animated SVG. PNG is always a still image.
 
 ## Icon props
 
@@ -91,6 +95,7 @@ Only `name` is required. [Try the interactive examples](https://pixicons.xyz/doc
 | `color` | Ink for a single-color icon or avatar details | `color="#47288c"` |
 | `faceColor` | Face fill for avatars | `faceColor="#ffcd82"` |
 | `animated` | Motion on supported icons. Defaults to `true`. | `animated={false}` |
+| `speed` | Playback multiplier. Defaults to `1`. | `speed={0.5}` for half speed, `speed={2}` for double speed |
 
 ## Choose a style and color
 

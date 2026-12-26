@@ -11,7 +11,7 @@ export const home = {
   path: "/",
   name: "PIX",
   title: `${tagline} | PIX`,
-  description: `PIX is a library of ${iconRegistry.length} pixel art icons for React, including animated icons and customizable avatars. Copy React code or download SVG and PNG files.`,
+  description: `PIX is a library of ${iconRegistry.length} pixel art icons for React, including animated icons and customizable avatars. Copy React code or download SVG, PNG and transparent GIF files.`,
 };
 
 export const docs = {

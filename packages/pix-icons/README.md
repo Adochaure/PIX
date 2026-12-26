@@ -12,7 +12,7 @@
   <a href="https://github.com/Adochaure/PIX">GitHub</a>
 </p>
 
-**`pix-icons-lib`** is a React pixel icon library with **572 pixel art icons**. Use static and animated SVG icons in a Next.js app, a retro game menu, or an 8-bit dashboard. Each icon renders as inline SVG and supports TypeScript, plain CSS, and Tailwind CSS.
+**`pix-icons-lib`** is a React pixel icon library with **592 pixel art icons**. Use static and animated SVG icons in a Next.js app, a retro game menu, or an 8-bit dashboard. Each icon renders as inline SVG and supports TypeScript, plain CSS, and Tailwind CSS.
 
 [Quick start](#quick-start) · [Collections](#pixel-icon-collections) · [Props](#props) · [Styles](#choose-a-style) · [Avatars](#two-color-avatars) · [Motion](#control-motion) · [TypeScript](#typescript) · [Troubleshooting](#troubleshooting)
 
@@ -56,7 +56,7 @@ Using Tailwind CSS? Replace `my-icon` with `size-6 align-middle` and skip the CS
 
 ## Pixel icon collections
 
-Browse the [pixel art gallery](https://pixicons.xyz/#gallery) to preview animations and compare monochrome, outline, solid, and full-color icons. Copy a React component or SVG markup, or download a static PNG.
+Browse the [pixel art gallery](https://pixicons.xyz/#gallery) to preview animations and compare monochrome, outline, solid, and full-color icons. Copy a React component or SVG markup, or download a static PNG or transparent GIF.
 
 | Collection | What you’ll find |
 | --- | --- |
@@ -67,7 +67,7 @@ Browse the [pixel art gallery](https://pixicons.xyz/#gallery) to preview animati
 | [Lifestyle icons](https://pixicons.xyz/icons/lifestyle) | Shopping, payments, travel, maps, weather, and nature |
 | [Pixel logos](https://pixicons.xyz/icons/brands) | Social media icons, developer tools, programming languages, and brand logos |
 | [Pixel emoji](https://pixicons.xyz/icons/emojis) | Animated smileys, hand gestures, and chat reactions |
-| [Pixel avatars](https://pixicons.xyz/icons/avatars) | Customizable profile pictures, pixel portraits, anime characters, skulls, and animals |
+| [Pixel avatars](https://pixicons.xyz/icons/avatars) | Customizable profile pictures, pixel portraits, anime characters, skulls, animals, and rotating planets |
 
 ## Props
 
@@ -81,6 +81,7 @@ Only `name` is required. [Try the interactive examples](https://pixicons.xyz/doc
 | `color` | `string` | Unset | `color="#dc3654"` changes the ink |
 | `faceColor` | `string` | Artwork default | `faceColor="#ffcd82"` fills an avatar’s face |
 | `animated` | `boolean` | `true` | `animated={false}` shows a still icon |
+| `speed` | `number` | `1` | `speed={0.5}` plays at half speed. `speed={2}` doubles the speed. |
 | `occurrence` | `number` | `0` | Leave at `0`. Other values render nothing |
 
 The component renders a `span` with an image role and the icon ID as its accessible label. Its inline SVG fills that wrapper. A custom `className` replaces the default size class.
@@ -109,7 +110,7 @@ export function Styles() {
 
 Omit `variant` to use color artwork where available. Passing `color` or `faceColor` switches automatic selection to mono. An explicit `variant="color"` keeps the original palette. Unsupported variants fall back to the base drawing.
 
-The aliases `heart-filled`, `star-filled`, and `bookmark-filled` always select solid. Together with the 572 registry entries, they give you 575 valid names.
+The aliases `heart-filled`, `star-filled`, and `bookmark-filled` always select solid. Together with the 592 registry entries, they give you 595 valid names.
 
 ## Two-color avatars
 
@@ -132,6 +133,24 @@ export function Avatars() {
 
 [Try the avatar editor](https://pixicons.xyz/docs#avatars) to pick colors and copy the resulting JSX.
 
+### Pet avatars
+
+Search for `pets` in [Avatars](https://pixicons.xyz/icons/avatars) to find the 12 full-body animals. Each pet has its own action. Use `animated={false}` for a still pose.
+
+```jsx
+<Icon name="avatar-pet-startled-cat" speed={0.75} className="size-12" />
+<Icon name="avatar-pet-axolotl" variant="mono" color="#51294a" faceColor="#ffd7ea" className="size-12" />
+```
+
+### Planet avatars
+
+Search for `planet` in [Avatars](https://pixicons.xyz/icons/avatars) to see all 17 worlds. Each one rotates on its axis in both color and mono. In mono, `faceColor` sets the surface color and `color` sets the markings and outline.
+
+```jsx
+<Icon name="planet-earth" className="size-12" />
+<Icon name="planet-aurora" variant="mono" color="#6fffd9" faceColor="#171143" className="size-12" />
+```
+
 ## Match your theme
 
 For an icon that follows the surrounding text, choose mono and leave `color` unset. To use a design token, pass a CSS variable directly.
@@ -147,6 +166,8 @@ For an icon that follows the surrounding text, choose mono and leave `color` uns
 ## Control motion
 
 Supported icons loop automatically and respect the device’s reduced motion preference. Static designs stay still. Use a boolean to control motion with React state.
+
+Set `speed` to a positive, finite number to adjust the playback rate of one icon. Invalid values fall back to normal speed. Use `animated={false}` to stop the animation.
 
 ```jsx
 "use client";
@@ -217,7 +238,7 @@ export function Portraits() {
 | `Icon` | Render a single icon by name |
 | `iconRegistry` | Browse metadata and artwork for each base entry |
 | `filledAliases` | Map filled aliases to their base IDs |
-| `selectArtwork(item, variant, animated)` | Choose a React node for a registry item |
+| `selectArtwork(item, variant, animated, speed?)` | Choose a React node for a registry item with an optional playback multiplier |
 | `IconName`, `IconVariant`, `IconGifGridItem` | TypeScript types for names, styles, and registry entries |
 
 ## Troubleshooting
@@ -228,7 +249,7 @@ export function Portraits() {
 
 **The animation looks still.** Check whether the chosen artwork supports motion. Look for **Animated only** in the gallery and check your device’s reduced motion setting.
 
-**I need a file for a design tool.** Open the gallery preview to copy SVG markup or download an SVG or PNG. PNG exports are static.
+**I need a file for a design tool.** Open the gallery preview to copy SVG markup or download an SVG, PNG or transparent GIF. PNG exports are static. Select Animated to make a GIF that loops at the chosen speed.
 
 ## License
 

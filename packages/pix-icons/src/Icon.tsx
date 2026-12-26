@@ -10,6 +10,8 @@ type IconProps = {
   name: IconName;
   variant?: IconVariant;
   animated?: boolean;
+  /** Playback multiplier. 0.5 is half speed, 2 is double speed. */
+  speed?: number;
   occurrence?: number;
   className?: string;
   color?: string;
@@ -20,6 +22,7 @@ export default function Icon({
   name,
   variant,
   animated = true,
+  speed = 1,
   occurrence = 0,
   className = "size-6",
   color,
@@ -34,7 +37,7 @@ export default function Icon({
   return (
     <span className={`inline-flex shrink-0 ${className}`} style={style}
       aria-label={name} role="img">
-      {selectArtwork(icon, selected, animated)}
+      {selectArtwork(icon, selected, animated, speed)}
     </span>
   );
 }

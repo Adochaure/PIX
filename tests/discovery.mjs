@@ -57,6 +57,17 @@ assert.equal(avatars.icons.length, 2);
 assert.ok(avatars.icons.every(icon => icon.group === "avatars" && icon.animated));
 const second = await read("/api/icons?group=avatars&animated=true&limit=1&offset=1", "application/json");
 assert.deepEqual(second.icons[0], avatars.icons[1]);
+const planets = await read("/api/icons?q=planet&group=avatars&animated=true", "application/json");
+assert.equal(planets.total, 17);
+assert.ok(planets.icons.every(icon => icon.category === "Planets" && icon.styles.includes("color")));
+const pets = await read("/api/icons?q=pets&group=avatars&animated=true", "application/json");
+assert.equal(pets.total, 12);
+assert.equal(new Set(pets.icons.map(icon => icon.id)).size, 12);
+assert.equal(pets.icons.at(-1).id, "avatar-pet-startled-cat");
+assert.ok(!pets.icons.some(icon => icon.id === "avatar-pet-duck"));
+assert.ok(pets.icons.every(icon => icon.category === "Pets" && icon.styles.includes("color")));
+const animals = await read("/api/icons?q=animals&group=avatars&limit=100", "application/json");
+assert.ok(pets.icons.every(pet => animals.icons.some(icon => icon.id === pet.id)));
 
 const endpoint = new URL(new URL(manifest.url).pathname, base);
 assert.equal((await fetch(endpoint)).status, 405);

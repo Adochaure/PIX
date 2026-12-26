@@ -3,17 +3,17 @@ import Link from "next/link";
 export const answers = [
   {
     question: "What is PIX?",
-    answer: "PIX is a pixel art icon library for React and a gallery of downloadable SVG and PNG files. Install pix-icons-lib in a React 18 or newer project to use the Icon component.",
+    answer: "PIX is a pixel art icon library for React and a gallery of downloadable SVG, PNG and GIF files. Install pix-icons-lib in a React 18 or newer project to use the Icon component.",
     topic: "start", link: "React quick start",
   },
   {
     question: "Can I use PIX icons without React?",
-    answer: "Yes. Select an icon, choose its style and colors, then copy the SVG into your HTML or download a PNG for a static image. No npm installation is needed for either format.",
-    topic: "gallery", link: "SVG and PNG instructions",
+    answer: "Yes. Select an icon, choose its style and colors, then copy the SVG into your HTML or download a PNG or transparent GIF.",
+    topic: "gallery", link: "Download instructions",
   },
   {
     question: "Which formats support animation?",
-    answer: "React and SVG support motion for animated icons. PNG captures a still image. Choose Animated only in the style menu to find icons with motion.",
+    answer: "React, SVG and GIF support motion. Select Animated and choose a speed to download a looping transparent GIF. PNG captures a still image.",
     topic: "motion", link: "Animation settings",
   },
   {

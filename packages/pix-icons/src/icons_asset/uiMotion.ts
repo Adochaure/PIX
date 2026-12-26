@@ -438,7 +438,7 @@ export function uiMotion(id: string, layers: IconDefinition["paths"]) {
     const className = `pix-${id}-part-${index}`;
     const duration = track.continuous ? motion.ms : Math.round(motion.ms * 1.2);
     styles.push(keyframes(className, track, duration));
-    return { className, paths };
+    return { className, paths, duration };
   });
   return { css: `@media (prefers-reduced-motion:no-preference){${styles.join("")}}`, parts };
 }

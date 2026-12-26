@@ -13,7 +13,7 @@ const brandKeywords: Record<string, string> = {
 
 export function matchesWords(item: IconGifGridItem, words: string[]) {
   const keywords = normalize([item.id, item.label, item.category, item.group,
-    aliases.get(item.id), brandKeywords[item.id]].join(" "));
+    aliases.get(item.id), brandKeywords[item.id], item.category === "Pets" ? "animals" : ""].join(" "));
   const compactName = normalize(item.id).replaceAll(" ", "");
   return words.every(word => keywords.includes(word) || compactName.includes(word));
 }

@@ -81,7 +81,7 @@ export default function DocsPage() {
             <div>
               <p className="mb-2 font-mono text-sm">pix-icons-lib / React</p>
               <h1 className="text-4xl sm:text-5xl">React icon guide</h1>
-              <p className="mt-3 max-w-[46ch]">Build your first React icon below. If you just need an image, <a className="underline underline-offset-4" href="#gallery">jump to SVG and PNG downloads</a>.</p>
+              <p className="mt-3 max-w-[46ch]">Build your first React icon below. If you just need an image, <a className="underline underline-offset-4" href="#gallery">jump to SVG, PNG and GIF downloads</a>.</p>
               <Link className="pix-action primary mt-5" href="/#gallery">Browse icons <Icon name="arrow-right" animated={false} className="size-5" /></Link>
             </div>
             <div aria-hidden="true" className="hidden grid-cols-2 gap-3 sm:grid">
@@ -120,6 +120,7 @@ export default function DocsPage() {
                   ["React", "Copy the JSX beside the preview. Import Icon once in your component file."],
                   ["SVG", "Copy the markup for inline use or download the vector file. Animated SVG includes its motion styles."],
                   ["PNG", "Download a still image for slides, mockups, or tools that require a bitmap."],
+                  ["GIF", "Download a transparent GIF. Choose Animated for a loop at the selected speed or Static for a single frame. The preview background stays out of the file."],
                 ].map(([format, note]) => (
                   <div key={format} className="grid grid-cols-[4rem_1fr] gap-2 p-4">
                     <dt className="font-display text-lg">{format}</dt><dd>{note}</dd>
@@ -171,6 +172,7 @@ export default function DocsPage() {
             </Topic>
             <Topic id="motion">
               <p>Supported icons loop by default in React. Pass <code>{'animated={false}'}</code> to freeze one, or connect the prop to state. The preview respects reduced motion settings.</p>
+              <p>Use <code>{'speed={0.5}'}</code> for half speed or <code>{'speed={2}'}</code> for double speed. The gallery applies that speed to React code, animated SVGs and GIFs.</p>
               <div>
                 <div className="pix-preview flex justify-evenly border border-[var(--app-border)] py-5">
                   {[false, true].map(animated => (
@@ -218,7 +220,7 @@ export function SolidIcons() {
                 ["Why is my icon missing?", "Copy the exact name from the gallery and leave occurrence at 0. Check that your installed package includes the icon and that its wrapper has width and height."],
                 ["Why did my icon lose its original colors?", "Passing color or faceColor selects mono by default. Remove those props to restore automatic color selection."],
                 ["Why does the Face control do nothing?", "Choose an avatar and switch to Mono. The full-color drawing uses its own palette, and regular interface icons have no face layer."],
-                ["Why is my downloaded image static?", "PNG always captures a still frame. Select Animated and export SVG, or copy the animated React snippet. Check your device’s reduced motion setting too."],
+                ["Why is my downloaded image static?", "PNG always captures a still frame. Select Animated and download a GIF or SVG, or copy the animated React snippet. Check your device’s reduced motion setting too."],
               ].map(([question, answer]) => (
                 <details key={question} className="pix-faq border border-[var(--app-border)] bg-white px-4">
                   <summary className="cursor-pointer py-3 font-medium">{question}</summary>

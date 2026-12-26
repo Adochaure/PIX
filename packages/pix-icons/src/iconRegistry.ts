@@ -30,6 +30,7 @@ import { locationAndTravelIcons } from "./icons_asset/categories/location-and-tr
 import { messagingIcons } from "./icons_asset/categories/messaging";
 import { navigationIcons } from "./icons_asset/categories/navigation";
 import { numberIcons } from "./icons_asset/categories/numbers";
+import { petIcons } from "./icons_asset/categories/pets";
 import { pixelPortraitsIcons } from "./icons_asset/categories/pixel-portraits";
 import { planetIcons } from "./icons_asset/categories/planets";
 import { operatingSystemsIcons } from "./icons_asset/categories/operating-systems";
@@ -70,12 +71,12 @@ const groups = {
   Brands: [
     coreBrandsAndServicesIcons, socialIcons, socialAndCommunitiesIcons,
     aiIcons, aiPlatformsIcons, developerPlatformsIcons, languagesAndFrameworksIcons,
-    cloudAndDatabasesIcons, designAndProductivityIcons, toolsIcons, operatingSystemsIcons, planetIcons,
+    cloudAndDatabasesIcons, designAndProductivityIcons, toolsIcons, operatingSystemsIcons,
   ],
   Emojis: [smileysIcons, handSignsIcons],
   Avatars: [
     pixelPortraitsIcons, comicHeroesIcons, animeOriginalsIcons, birdsAndPigsIcons,
-    christmasIcons, skullCrewIcons, animalReactionIcons,
+    christmasIcons, skullCrewIcons, animalReactionIcons, planetIcons, petIcons,
   ],
 };
 

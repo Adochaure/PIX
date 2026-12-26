@@ -17,7 +17,7 @@ export default function CollectionLinks({ current }: { current?: string }) {
       </ul>
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm underline underline-offset-4">
         <Link href="/docs#start">React quick start</Link>
-        <Link href="/docs#gallery">Export SVG or PNG</Link>
+        <Link href="/docs#gallery">Export SVG, PNG or GIF</Link>
       </div>
     </nav>
   );

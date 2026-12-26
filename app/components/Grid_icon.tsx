@@ -43,7 +43,7 @@ function getSvgMarkup(container: HTMLDivElement | null) {
   }
 
   const clone = svg.cloneNode(true) as SVGElement;
-  // Carry the example's inherited colors into standalone SVGs and PNGs.
+  // Carry inherited colors into exports without the preview background.
   if (container?.style.cssText) clone.style.cssText = container.style.cssText;
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   const size = svg.viewBox.baseVal.width;
@@ -59,7 +59,8 @@ function downloadFile(content: BlobPart, fileName: string, type: string) {
   link.href = url;
   link.download = fileName;
   link.click();
-  URL.revokeObjectURL(url);
+  // Give the browser time to start reading the blob before releasing it.
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 function downloadPng(markup: string, fileName: string, fail: () => void) {
@@ -132,7 +133,7 @@ function IconCard({
   const [visible, setVisible] = useState(false);
   const autoPlay = playAll && item.animated;
   const resetOnLeave = item.id === "avatar-grinch-santa-hat" ||
-    item.category === "Skull Crew" || item.category === "Animal Reactions";
+    ["Skull Crew", "Animal Reactions", "Planets", "Pets"].includes(item.category ?? "");
   useEffect(() => {
     const node = preview.current;
     if (!autoPlay || !node) return;
@@ -188,10 +189,13 @@ function IconModal({
   const iconContainer = useRef<HTMLDivElement>(null);
   const [variant, setVariant] = useState<IconVariant>(item.variant === "mono" && item.solidSvg ? "outline" : item.variant);
   const [animate, setAnimate] = useState(item.animated);
+  const [speed, setSpeed] = useState(1);
   const [ink, setInk] = useState(item.ink);
   const [face, setFace] = useState(item.faceColor);
   const [dark, setDark] = useState(false);
   const [error, setError] = useState("");
+  const [gifProgress, setGifProgress] = useState<number | null>(null);
+  const gifJob = useRef<AbortController | null>(null);
   const { source } = item;
   const avatar = item.group === "Avatars";
   const styles: IconVariant[] = [source.solidSvg ? "outline" : "mono"];
@@ -201,11 +205,14 @@ function IconModal({
   useLayoutEffect(() => {
     const element = dialog.current!;
     element.showModal();
-    return () => element.close();
+    return () => {
+      gifJob.current?.abort();
+      element.close();
+    };
   }, []);
 
   const still = selectArtwork(source, variant, false);
-  const moving = selectArtwork(source, variant, true);
+  const moving = selectArtwork(source, variant, true, speed);
   const hasMotion = still !== moving;
   const animated = animate && hasMotion;
   const colored = variant === "color";
@@ -217,6 +224,7 @@ function IconModal({
     color && `color="${color}"`,
     faceColor && `faceColor="${faceColor}"`,
     `animated={${animated}}`,
+    animated && speed !== 1 && `speed={${speed}}`,
     'className="size-6" />',
   ].filter(Boolean).join(" ");
 
@@ -224,13 +232,27 @@ function IconModal({
     return getSvgMarkup(iconContainer.current);
   }
 
-  function download(format: "svg" | "png") {
+  async function download(format: "svg" | "png" | "gif") {
     const content = markup();
     if (!content) return;
     setError("");
     const filename = `${source.id}-${variant}${animated && format === "svg" ? "-animated" : ""}.${format}`;
-    if (format === "svg") downloadFile(content, filename, "image/svg+xml");
-    else downloadPng(content, filename, () => setError("PNG export failed. Try downloading the SVG."));
+    if (format === "svg") return downloadFile(content, filename, "image/svg+xml");
+    if (format === "png") return downloadPng(content, filename, () => setError("PNG export failed. Try downloading the SVG."));
+    if (gifJob.current) return;
+    const job = new AbortController();
+    gifJob.current = job;
+    setGifProgress(0);
+    try {
+      const { transparentGif } = await import("./transparentGif");
+      const data = await transparentGif(content, job.signal, setGifProgress);
+      if (!job.signal.aborted) downloadFile(data, filename, "image/gif");
+    } catch {
+      if (!job.signal.aborted) setError("GIF export failed. Try again or download the SVG.");
+    } finally {
+      gifJob.current = null;
+      setGifProgress(null);
+    }
   }
 
   return (
@@ -291,7 +313,7 @@ function IconModal({
             </div>
           </div>
           {hasMotion ? (
-            <div role="group" aria-label="SVG and React animation" className="col-start-2 row-start-2 flex justify-self-end border border-[var(--ink)] sm:col-start-3 sm:row-start-1">
+            <div role="group" aria-label="Animation" className="col-start-2 row-start-2 flex justify-self-end border border-[var(--ink)] sm:col-start-3 sm:row-start-1">
               {[false, true].map(enabled => (
                 <button type="button" key={String(enabled)} aria-pressed={enabled === animated}
                   className="flex min-h-11 items-center gap-1 px-1.5 text-caption font-medium hover:bg-black/5 aria-pressed:bg-[var(--accent)]"
@@ -308,22 +330,45 @@ function IconModal({
             <span className="col-start-2 row-start-2 justify-self-end whitespace-nowrap text-caption text-black/65 sm:col-start-3 sm:row-start-1">Static only</span>
           )}
         </div>
+        {animated && (
+          <div role="group" aria-label="Animation speed"
+            className="mb-4 flex flex-wrap items-center justify-between gap-2 text-caption">
+            <span>Speed</span>
+            <div className="flex border border-[var(--ink)]">
+              {[0.5, 0.75, 1, 1.5, 2].map(rate => (
+                <button key={rate} type="button" aria-pressed={speed === rate}
+                  className="min-h-10 min-w-10 px-1.5 font-medium tabular-nums hover:bg-black/5 aria-pressed:bg-[var(--accent)] sm:min-w-14"
+                  onClick={() => { setSpeed(rate); haptic("select"); }}>
+                  {rate}×
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="flex items-center gap-2 bg-[var(--ink)] p-3 text-white">
           <code className="min-w-0 flex-1 wrap-anywhere">{usageCode}</code>
           <CopyButton key={usageCode} text={usageCode} label={animated ? "Copy animated React code" : "Copy static React code"} className="flex min-h-10 min-w-10 items-center justify-center gap-1 bg-white/10 px-2 text-caption hover:bg-white/20" />
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[1.65fr_1fr_1fr]">
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-[1.9fr_1fr_1fr_1fr]">
           <CopyButton key={usageCode} text={markup} label={animated ? "Copy animated SVG" : "Copy static SVG"}
-            className="pix-action primary col-span-2 sm:col-span-1">
+            className="pix-action primary col-span-3 sm:col-span-1">
             {animated ? "Copy animated SVG" : "Copy static SVG"}
           </CopyButton>
-          {(["svg", "png"] as const).map(format => (
-            <button key={format} className="pix-action uppercase" aria-label={`Download ${format.toUpperCase()}`} onClick={() => download(format)}>
-              <Icon name="download" animated={false} className="size-5" />{format}
+          {(["svg", "png", "gif"] as const).map(format => (
+            <button key={format} type="button" className="pix-action px-1! uppercase disabled:cursor-wait"
+              aria-label={format === "gif" ? "Download transparent GIF" : `Download ${format.toUpperCase()}`}
+              disabled={format === "gif" && gifProgress !== null} onClick={() => download(format)}>
+              {format === "gif" && gifProgress !== null ? `${gifProgress}%` : (
+                <><Icon name="download" animated={false} className="size-5" />{format}</>
+              )}
             </button>
           ))}
         </div>
-        {animated && <p className="mt-2 text-caption text-black/65">SVG and React include motion. PNG is a still image.</p>}
+        <p className="mt-2 text-caption text-black/65" role="status">
+          {gifProgress !== null ? "Preparing transparent GIF…" : animated
+            ? "GIF loops on a transparent background at the selected speed. PNG is a still image."
+            : "GIF and PNG download as still images with transparent backgrounds."}
+        </p>
         {error && <p role="alert" className="mt-2 text-caption text-red-800">{error}</p>}
       </div>
     </dialog>
