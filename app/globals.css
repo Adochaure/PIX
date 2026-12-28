@@ -63,7 +63,7 @@ body {
 
 .pix-hero {
   background-color: #C0FA76;
-  padding-block: 2rem 28vw;
+  padding-block: 3rem 28vw;
 }
 
 .pix-hero::before {
@@ -79,14 +79,14 @@ body {
 
 @media (min-width: 40rem) {
   .pix-hero {
-    padding-block: 2.5rem 22vw;
+    padding-block: 4rem 22vw;
   }
 }
 
 @media (min-width: 64rem) {
   .pix-hero {
     min-height: clamp(21rem, 28vw, 30rem);
-    padding-block: clamp(3rem, 5vw, 6rem) 5rem;
+    padding-block: clamp(5rem, calc(5vw + 2rem), 8rem) 3rem;
   }
 
   .pix-hero::before {

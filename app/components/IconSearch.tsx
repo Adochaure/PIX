@@ -4,9 +4,10 @@ import { Icon } from "pix-icons-lib";
 type IconSearchProps = {
   query: string;
   onQueryChange: (query: string) => void;
+  placeholder?: string;
 };
 
-export default function IconSearch({ query, onQueryChange }: IconSearchProps) {
+export default function IconSearch({ query, onQueryChange, placeholder = "Search icons or brands" }: IconSearchProps) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -26,7 +27,7 @@ export default function IconSearch({ query, onQueryChange }: IconSearchProps) {
       <div className="flex w-full min-w-0 items-center gap-3 border-2 border-[var(--ink)] bg-white px-3 shadow-[4px_4px_0_var(--ink)] focus-within:shadow-[4px_4px_0_#78ae40] sm:px-4">
       <Icon name="search" animated={false} className="size-6" />
       <input id="icon-search" ref={input} type="search" value={query} aria-label="Search icons"
-        aria-keyshortcuts="/" autoComplete="off" enterKeyHint="search" placeholder="Search icons or brands"
+        aria-keyshortcuts="/" autoComplete="off" enterKeyHint="search" placeholder={placeholder}
         onChange={event => onQueryChange(event.target.value)}
         onKeyDown={event => {
           if (event.key === "Escape") onQueryChange("");

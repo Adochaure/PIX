@@ -1,12 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { docs, pageMetadata } from "../site";
+import { animatedGallery, docs, pageMetadata } from "../site";
 import PageSchema from "../components/PageSchema";
 import Link from "next/link";
 import { Icon } from "pix-icons-lib";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import AvatarEditor from "./AvatarEditor";
 import PropExamples from "./PropExamples";
 import Snippet from "./Snippet";
 
@@ -110,6 +109,7 @@ export default function DocsPage() {
               <p className="text-sm">Already imported <code>Icon</code>? Paste the example inside your component’s return statement. You only need the import once per file.</p>
             </Topic>
             <Topic id="gallery">
+              <p>Try exporting <Link className="underline" href="/icons/emojis">pixel emojis for Discord</Link>, <Link className="underline" href="/collections/pixel-arrows">navigation arrows</Link> or <Link className="underline" href="/collections/pixel-skulls">skull avatars</Link>.</p>
               <ol className="list-decimal space-y-2 pl-5 marker:font-bold">
                 <li>Open the <Link href="/#gallery" className="underline">gallery</Link> and press <kbd className="border bg-white px-1.5">/</kbd> to search. Pick a category or use <strong>All styles</strong> to narrow the results.</li>
                 <li>Select a tile to open its preview. Choose an available style, adjust the colors, and preview it on a light or dark background.</li>
@@ -150,8 +150,9 @@ export default function DocsPage() {
               <p>Unavailable styles fall back to the base drawing. The aliases <code>heart-filled</code>, <code>star-filled</code>, and <code>bookmark-filled</code> always select solid.</p>
             </Topic>
             <Topic id="avatars">
-              <p>Choose <strong>Mono</strong> for a custom avatar. <code>color</code> controls the outlines and details. <code>faceColor</code> fills the face. Try both swatches, then copy the updated JSX.</p>
-              <AvatarEditor />
+              <p>Browse <Link className="underline" href="/icons/avatars">pixel avatars</Link>, <Link className="underline" href="/collections/pixel-animals">animals</Link> and <Link className="underline" href="/collections/pixel-planets">planets</Link>.</p>
+              <p>Choose <strong>Mono</strong> for a custom avatar. <code>color</code> controls the outlines and details. <code>faceColor</code> fills the face.</p>
+              <Snippet label="two-color avatar" code={'<Icon name="avatar-ember" variant="mono" color="#47288c" faceColor="#ffcd82" className="size-12" />'} />
               <p>To restore the artist’s full palette, select Color in the gallery or leave both color props and the variant unset.</p>
               <Snippet label="original avatar" code={'<Icon name="avatar-ember" className="size-12" />'} />
             </Topic>
@@ -184,7 +185,7 @@ export default function DocsPage() {
                 </div>
                 <Snippet label="motion examples" code={'<>\n  <Icon name="emoji-joy" animated={false} />\n  <Icon name="emoji-joy" animated />\n</>'} />
               </div>
-              <p>In the gallery, hover or focus a tile to preview it. Choose <strong>Animated only</strong> in the style menu to find icons with motion. Static artwork stays still even when animation is enabled.</p>
+              <p>Browse <Link className="underline" href={animatedGallery.path}>animated pixel icons</Link> or choose <strong>Animated only</strong> in the main gallery’s style menu. Hover or focus a tile to preview its motion.</p>
             </Topic>
             <Topic id="types">
               <p>Building your own component? Use <code>IconName</code> to catch misspelled icon names and <code>IconVariant</code> to suggest valid styles as you type.</p>

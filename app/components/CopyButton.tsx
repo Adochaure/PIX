@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "pix-icons-lib";
 import { haptic } from "./haptics";
+import { track } from "@vercel/analytics";
 
 type Props = {
   text: string | (() => string | null);
@@ -10,9 +11,11 @@ type Props = {
   className: string;
   children?: ReactNode;
   iconFeedback?: boolean;
+  icon?: "copy" | "link";
+  onCopied?: () => void;
 };
 
-export default function CopyButton({ text, label, className, children, iconFeedback }: Props) {
+export default function CopyButton({ text, label, className, children, iconFeedback, icon = "copy", onCopied }: Props) {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const timer = useRef<number | undefined>(undefined);
   const request = useRef(0);
@@ -32,6 +35,8 @@ export default function CopyButton({ text, label, className, children, iconFeedb
       await navigator.clipboard.writeText(value);
       if (id !== request.current) return;
       setStatus("success");
+      if (value === "npm install pix-icons-lib") track("copy_install");
+      onCopied?.();
       haptic("success");
     } catch {
       if (id !== request.current) return;
@@ -46,11 +51,11 @@ export default function CopyButton({ text, label, className, children, iconFeedb
     <>
       <span className="pix-copy-label" aria-hidden="true">
         {!iconFeedback && children}
-        <Icon name="copy" animated={false} className="size-5" />
+        <Icon name={icon} animated={false} className="size-5" />
       </span>
       <span className="pix-copy-result" aria-hidden="true">
         <Icon name={status === "error" ? "alert-circle" : "check"} animated={false} className="size-5" />
-        {!iconFeedback && children && message}
+        {!iconFeedback && children && <span className={icon === "link" ? "hidden sm:inline" : undefined}>{message}</span>}
       </span>
     </>
   );

@@ -101,12 +101,12 @@ async function rasterize(svg: SVGSVGElement, ctx: CanvasRenderingContext2D, size
   }
 }
 
-export async function transparentGif(markup: string, signal: AbortSignal, progress: (percent: number) => void) {
+export async function transparentGif(markup: string, signal: AbortSignal, progress: (percent: number) => void, sizeOverride?: number) {
   const source = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
   if (!(source instanceof SVGSVGElement)) throw new Error("Invalid SVG");
   // Scale by an integer so pixel edges stay sharp across the different grids.
   const grid = source.viewBox.baseVal.width;
-  const size = grid * Math.max(1, Math.round(192 / grid));
+  const size = sizeOverride ?? grid * Math.max(1, Math.round(192 / grid));
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });

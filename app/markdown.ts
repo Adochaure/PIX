@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { iconRegistry } from "pix-icons-lib";
 import { answers } from "./components/QuickAnswers";
-import { collections, docs, home, markdownPath, origin } from "./site";
+import { interfaceSection } from "./search";
+import { collections, docs, home, markdownPath, origin, sets } from "./site";
 
 export function documentResponse(markdown: string, type = "text/markdown") {
   return new Response(markdown.trim() + "\n", {
@@ -14,7 +15,32 @@ function pageLink(page: typeof home) {
   return `- [${page.name}](${origin}${markdownPath(page)})`;
 }
 
-const collectionLinks = collections.map(page => `${pageLink(page)} (${page.count} icons)`).join("\n");
+const collectionLinks = [...collections, ...sets].map(page => `${pageLink(page)} (${page.count} icons)`).join("\n");
+
+export function setText(set: typeof sets[number]) {
+  if (set.parent === null) {
+    const groups = collections.map(({ group }) => {
+      const ids = set.icons.filter(icon => icon.group === group).map(icon => `\`${icon.id}\``);
+      return ids.length ? `## ${group}\n\n${ids.join(", ")}` : "";
+    }).filter(Boolean);
+    return `# ${set.name}
+
+${set.description}
+
+[Browse ${set.count} animated icons](${origin}${set.path}) · [Animation guide](${origin}/docs#motion)
+
+${groups.join("\n\n")}`;
+  }
+  const links = set.icons.map(icon =>
+    `- [${icon.label ?? icon.id}](${origin}${set.path}#${icon.id}) · ${icon.id}`);
+  return `# ${set.name}
+
+${set.description}
+
+[Open collection](${origin}${set.path}) · [React guide](${origin}/docs)
+
+${links.join("\n")}`;
+}
 
 const resources = `- [OpenAPI specification](${origin}/openapi.json)
 - [MCP manifest](${origin}/.well-known/mcp.json)
@@ -85,7 +111,7 @@ export function collectionText(page: typeof collections[number]) {
   const categories = new Map<string, string[]>();
   for (const item of iconRegistry) {
     if (item.group !== page.group) continue;
-    const category = item.category ?? page.name;
+    const category = page.group === "Interface" ? interfaceSection(item) : item.category ?? page.name;
     if (!categories.has(category)) categories.set(category, []);
     categories.get(category)!.push(`\`${item.id}\``);
   }

@@ -19,7 +19,7 @@ export const answers = [
   {
     question: "How do I change an avatar’s colors?",
     answer: "Choose Mono and set the ink and face colors separately. In React, use color for the linework and faceColor for the face.",
-    topic: "avatars", link: "Try the avatar editor",
+    topic: "avatars", link: "Two-color avatar guide",
   },
 ];
 

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import CopyButton from "./CopyButton";
 import { haptic } from "./haptics";
+import { track } from "@vercel/analytics";
 import { Icon, selectArtwork, type IconGifGridItem, type IconVariant } from "pix-icons-lib";
 
 export type GalleryItem = IconGifGridItem & {
@@ -63,7 +64,7 @@ function downloadFile(content: BlobPart, fileName: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-function downloadPng(markup: string, fileName: string, fail: () => void) {
+function downloadPng(markup: string, fileName: string, fail: () => void, ready: (bytes: number) => void, size?: number) {
   const svgBlob = new Blob([markup], { type: "image/svg+xml" });
   const url = URL.createObjectURL(svgBlob);
   const image = new Image();
@@ -71,8 +72,8 @@ function downloadPng(markup: string, fileName: string, fail: () => void) {
   image.onerror = () => { URL.revokeObjectURL(url); fail(); };
   image.onload = () => {
     const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth || 512;
-    canvas.height = image.naturalHeight || 512;
+    canvas.width = size ?? (image.naturalWidth || 512);
+    canvas.height = size ?? (image.naturalHeight || 512);
     const context = canvas.getContext("2d");
 
     if (!context) {
@@ -81,11 +82,13 @@ function downloadPng(markup: string, fileName: string, fail: () => void) {
       return;
     }
 
-    context.drawImage(image, 0, 0);
+    context.imageSmoothingEnabled = false;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
       if (!blob) fail();
       else {
         downloadFile(blob, fileName, "image/png");
+        ready(blob.size);
       }
       URL.revokeObjectURL(url);
     }, "image/png");
@@ -178,14 +181,53 @@ function IconCard({
   );
 }
 
-function IconModal({
+export function IconModal({
   item,
   onClose,
+  shareUrl,
 }: {
   item: GalleryItem;
   onClose: () => void;
+  shareUrl?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  return (
+    <dialog ref={dialog} aria-labelledby="icon-title"
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto border-2 border-[var(--ink)] bg-[var(--app-bg)] p-0 text-[var(--ink)] shadow-[6px_6px_0_var(--ink)]">
+      <div className="p-4 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="text-caption text-black/65">{item.group} / {item.category}</p>
+            <h2 id="icon-title" className="wrap-anywhere">{item.id}</h2>
+          </div>
+          {shareUrl && (
+            <CopyButton text={shareUrl} icon="link" label="Copy link to this icon"
+              className="ml-auto flex size-11 shrink-0 items-center justify-center gap-2 border border-[var(--app-border)] text-sm font-medium hover:bg-black/5 sm:w-auto sm:px-3">
+              <span className="hidden sm:inline">Copy link</span>
+            </CopyButton>
+          )}
+          <button className="grid size-11 shrink-0 place-items-center border border-[var(--app-border)] hover:bg-black/5" onClick={onClose} aria-label="Close preview">
+            <Icon name="close" animated={false} className="size-5" />
+          </button>
+        </div>
+        <IconEditor item={item} profile={!!shareUrl} />
+      </div>
+    </dialog>
+  );
+}
+
+function IconEditor({ item, profile = false }: {
+  item: GalleryItem;
+  profile?: boolean;
+}) {
   const iconContainer = useRef<HTMLDivElement>(null);
   const [variant, setVariant] = useState<IconVariant>(item.variant === "mono" && item.solidSvg ? "outline" : item.variant);
   const [animate, setAnimate] = useState(item.animated);
@@ -198,18 +240,22 @@ function IconModal({
   const gifJob = useRef<AbortController | null>(null);
   const { source } = item;
   const avatar = item.group === "Avatars";
+  const emoji = item.group === "Emojis";
+  const [discord, setDiscord] = useState(false);
+  const [lastFile, setLastFile] = useState("");
+  const previewTracked = useRef(false);
+  const exportSize = discord ? 128 : undefined;
   const styles: IconVariant[] = [source.solidSvg ? "outline" : "mono"];
   if (source.solidSvg) styles.push("solid");
   if (source.colorSvg) styles.push("color");
 
   useLayoutEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    return () => {
-      gifJob.current?.abort();
-      element.close();
-    };
-  }, []);
+    if (!previewTracked.current) {
+      track("icon_preview", { icon: source.id, collection: source.group ?? "" });
+      previewTracked.current = true;
+    }
+    return () => gifJob.current?.abort();
+  }, [source]);
 
   const still = selectArtwork(source, variant, false);
   const moving = selectArtwork(source, variant, true, speed);
@@ -232,21 +278,35 @@ function IconModal({
     return getSvgMarkup(iconContainer.current);
   }
 
+  function record(format: string) {
+    return { icon: source.id, collection: source.group ?? "", format, animated: animated && format !== "png" };
+  }
+
   async function download(format: "svg" | "png" | "gif") {
     const content = markup();
     if (!content) return;
     setError("");
     const filename = `${source.id}-${variant}${animated && format === "svg" ? "-animated" : ""}.${format}`;
-    if (format === "svg") return downloadFile(content, filename, "image/svg+xml");
-    if (format === "png") return downloadPng(content, filename, () => setError("PNG export failed. Try downloading the SVG."));
+    function ready(bytes: number) {
+      track("download_click", record(format));
+      if (emoji) setLastFile(`${format.toUpperCase()} · ${exportSize && format !== "svg" ? "128 × 128 px · " : ""}${bytes.toLocaleString()} bytes`);
+    }
+    if (format === "svg") {
+      downloadFile(content, filename, "image/svg+xml");
+      return ready(new Blob([content]).size);
+    }
+    if (format === "png") return downloadPng(content, filename, () => setError("PNG export failed. Try downloading the SVG."), ready, exportSize);
     if (gifJob.current) return;
     const job = new AbortController();
     gifJob.current = job;
     setGifProgress(0);
     try {
       const { transparentGif } = await import("./transparentGif");
-      const data = await transparentGif(content, job.signal, setGifProgress);
-      if (!job.signal.aborted) downloadFile(data, filename, "image/gif");
+      const data = await transparentGif(content, job.signal, setGifProgress, exportSize);
+      if (!job.signal.aborted) {
+        downloadFile(data, filename, "image/gif");
+        ready(data.byteLength);
+      }
     } catch {
       if (!job.signal.aborted) setError("GIF export failed. Try again or download the SVG.");
     } finally {
@@ -256,31 +316,23 @@ function IconModal({
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="icon-title"
-      onCancel={event => { event.preventDefault(); onClose(); }}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto border-2 border-[var(--ink)] bg-[var(--app-bg)] p-0 text-[var(--ink)] shadow-[6px_6px_0_var(--ink)]">
-      <div className="p-4 sm:p-6">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-caption text-black/65">{item.group} / {item.category}</p>
-            <h2 id="icon-title" className="wrap-anywhere">{item.id}</h2>
-          </div>
-          <button className="grid size-10 shrink-0 place-items-center border border-[var(--app-border)] hover:bg-black/5" onClick={onClose} aria-label="Close preview">
-            <Icon name="close" animated={false} className="size-5" />
-          </button>
+    <>
+      <div className={`relative grid place-items-center border border-[var(--app-border)] ${dark ? "bg-[#222922]" : "pix-preview"}`}>
+        <div ref={iconContainer} style={previewStyle({ ink: color, faceColor })}
+          className="flex h-40 items-center justify-center text-black [&>svg]:size-28">
+          {animated ? moving : still}
         </div>
-        <div className={`relative border border-[var(--app-border)] ${dark ? "bg-[#222922]" : "pix-preview"}`}>
-          <div ref={iconContainer} style={previewStyle({ ink: color, faceColor })}
-            className="flex h-40 items-center justify-center text-black [&>svg]:size-28">
-            {animated ? moving : still}
-          </div>
-          <button type="button" aria-pressed={dark} aria-label="Dark preview background"
-            className="absolute right-2 bottom-2 grid size-9 place-items-center border border-black/25 bg-white text-black"
-            onClick={() => { setDark(!dark); haptic("select"); }}>
-            <Icon name={dark ? "sun" : "moon"} animated={false} className="size-5" />
-          </button>
-        </div>
+        {profile && avatar && (
+          <span aria-label="Profile preview at 32 pixels" role="img" style={previewStyle({ ink: color, faceColor })}
+            className="absolute bottom-2 left-2 flex size-8 [&>svg]:size-full">{still}</span>
+        )}
+        <button type="button" aria-pressed={dark} aria-label="Dark preview background"
+          className="absolute right-2 bottom-2 grid size-9 place-items-center border border-black/25 bg-white text-black"
+          onClick={() => { setDark(!dark); haptic("select"); }}>
+          <Icon name={dark ? "sun" : "moon"} animated={false} className="size-5" />
+        </button>
+      </div>
+      <div className="min-w-0">
         <div className="my-4 grid grid-cols-[auto_1fr] items-center gap-2 sm:grid-cols-[1fr_auto_1fr]">
           <div className="contents">
             <fieldset disabled={colored} className="col-start-1 row-start-2 flex items-center gap-1 justify-self-start text-xs font-medium disabled:opacity-40 disabled:[&_*]:cursor-default sm:row-start-1">
@@ -347,10 +399,14 @@ function IconModal({
         )}
         <div className="flex items-center gap-2 bg-[var(--ink)] p-3 text-white">
           <code className="min-w-0 flex-1 wrap-anywhere">{usageCode}</code>
-          <CopyButton key={usageCode} text={usageCode} label={animated ? "Copy animated React code" : "Copy static React code"} className="flex min-h-10 min-w-10 items-center justify-center gap-1 bg-white/10 px-2 text-caption hover:bg-white/20" />
+          <CopyButton key={usageCode} text={usageCode} onCopied={() => track("copy_jsx", record("jsx"))} label={animated ? "Copy animated React code" : "Copy static React code"} className="flex min-h-10 min-w-10 items-center justify-center gap-1 bg-white/10 px-2 text-caption hover:bg-white/20" />
         </div>
+        {emoji && <label className="mt-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={discord} onChange={event => setDiscord(event.target.checked)} className="size-4 accent-black" />
+          128 × 128 px for Discord (PNG and GIF)
+        </label>}
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-[1.9fr_1fr_1fr_1fr]">
-          <CopyButton key={usageCode} text={markup} label={animated ? "Copy animated SVG" : "Copy static SVG"}
+          <CopyButton key={usageCode} text={markup} onCopied={() => track("copy_svg", record("svg"))} label={animated ? "Copy animated SVG" : "Copy static SVG"}
             className="pix-action primary col-span-3 sm:col-span-1">
             {animated ? "Copy animated SVG" : "Copy static SVG"}
           </CopyButton>
@@ -369,9 +425,10 @@ function IconModal({
             ? "GIF loops on a transparent background at the selected speed. PNG is a still image."
             : "GIF and PNG download as still images with transparent backgrounds."}
         </p>
+        {lastFile && <p role="status" className="mt-1 text-sm">Last export · {lastFile}</p>}
         {error && <p role="alert" className="mt-2 text-caption text-red-800">{error}</p>}
       </div>
-    </dialog>
+    </>
   );
 }
 

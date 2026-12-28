@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { collections } from "../site";
+import { animatedGallery, collections } from "../site";
 
 export default function CollectionLinks({ current }: { current?: string }) {
   return (
@@ -18,6 +18,8 @@ export default function CollectionLinks({ current }: { current?: string }) {
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm underline underline-offset-4">
         <Link href="/docs#start">React quick start</Link>
         <Link href="/docs#gallery">Export SVG, PNG or GIF</Link>
+        {current !== animatedGallery.label && current !== "Interface" &&
+          <Link href={animatedGallery.path} prefetch={false}>{animatedGallery.name}</Link>}
       </div>
     </nav>
   );

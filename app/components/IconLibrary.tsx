@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Icon, iconRegistry, selectArtwork, type IconGifGridItem, type IconName, type IconVariant } from "pix-icons-lib";
-import { aliases, matchesWords, normalize } from "../search";
+import { aliases, hasAnimation, interfaceSection, matchesWords, normalize } from "../search";
 import Grid_icon, { type GalleryItem } from "./Grid_icon";
 import IconSearch from "./IconSearch";
 import { haptic } from "./haptics";
 
 const groups = [...new Set(iconRegistry.map((item) => item.group ?? "Other"))];
+const animatedGroups = new Set(iconRegistry.filter(hasAnimation).map(item => item.group));
 const styles = ["All styles", "Mono", "Outline", "Solid", "Color"] as const;
 const categoryIcons: Record<string, IconName> = {
   All: "grid", Interface: "monitor", Media: "play", Work: "briefcase",
@@ -33,7 +34,7 @@ function StyleMenu({ style, onChange, animatedOnly, onAnimatedOnly }: {
   style: Style;
   onChange: (style: Style) => void;
   animatedOnly: boolean;
-  onAnimatedOnly: (value: boolean) => void;
+  onAnimatedOnly?: (value: boolean) => void;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
@@ -91,20 +92,20 @@ function StyleMenu({ style, onChange, animatedOnly, onAnimatedOnly }: {
             </button>
           ))}
         </div>
-        <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 border-t border-[var(--app-border)] px-3 text-caption font-medium hover:bg-black/5">
+        {onAnimatedOnly && <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 border-t border-[var(--app-border)] px-3 text-caption font-medium hover:bg-black/5">
           <input type="checkbox" className="size-4 shrink-0 accent-[var(--ink)]" checked={animatedOnly}
             onChange={event => {
               onAnimatedOnly(event.target.checked);
               haptic("select");
             }} />
           Animated only
-        </label>
+        </label>}
       </div>
     </details>
   );
 }
 
-function galleryItem(item: IconGifGridItem, variant: IconVariant, motion: boolean): GalleryItem {
+export function galleryItem(item: IconGifGridItem, variant: IconVariant, motion: boolean): GalleryItem {
   const stillSvg = selectArtwork(item, variant, false);
   const moving = selectArtwork(item, variant, true);
   const suffix = variant === "solid" || variant === "outline" ? ` (${variant})` : "";
@@ -180,13 +181,19 @@ function variantExamples(item: IconGifGridItem) {
 
 const subscribe = () => () => {};
 
-export default function IconLibrary({ collection }: { collection?: string }) {
+export default function IconLibrary({ collection, featuredCollections, motionOnly = false }: {
+  collection?: string;
+  featuredCollections?: ReactNode;
+  motionOnly?: boolean;
+}) {
   // Render the same preview on the server and during hydration. The full registry
   // is already available to the interactive gallery, including offscreen artwork.
   const interactive = useSyncExternalStore(subscribe, () => true, () => false);
   const [query, setQuery] = useState("");
   const [selectedCategory, setCategory] = useState("All");
   const category = collection ?? selectedCategory;
+  const categories = motionOnly ? groups.filter(group => animatedGroups.has(group)) : groups;
+  const byTask = collection === "Interface";
   const [style, setStyle] = useState<typeof styles[number]>("All styles");
   const [playAll, setPlayAll] = useState(false);
   const [animatedOnly, setAnimatedOnly] = useState(false);
@@ -226,7 +233,7 @@ export default function IconLibrary({ collection }: { collection?: string }) {
     let variants: IconVariant[];
     if (style === "All styles") {
       if (aliasMatch) variants = ["solid"];
-      else if (item.solidSvg) variants = ["outline", "solid"];
+      else if (item.solidSvg) variants = motionOnly || byTask ? ["outline"] : ["outline", "solid"];
       else variants = [item.colorSvg ? "color" : "mono"];
     } else {
       variants = [style.toLowerCase() as IconVariant];
@@ -234,7 +241,7 @@ export default function IconLibrary({ collection }: { collection?: string }) {
 
     const cards = variants
       .map(variant => galleryItem(item, variant, true))
-      .filter(card => !animatedOnly || card.hasMotion);
+      .filter(card => !(motionOnly || animatedOnly) || card.hasMotion);
     if (cards.length) matches.push({ source: item, cards });
   }
 
@@ -244,11 +251,27 @@ export default function IconLibrary({ collection }: { collection?: string }) {
     if (exact) matches.splice(0, matches.length, exact);
   }
 
-  const sections: { group: string; items: GalleryItem[][]; examples: GalleryItem[] }[] = [];
-  for (const group of groups) {
+  const sections: { group: string; heading?: string; items: GalleryItem[][]; examples: GalleryItem[] }[] = [];
+  for (const group of categories) {
     const results = matches.filter(({ source }) => (source.group ?? "Other") === group);
     if (!results.length) continue;
     const items = results.map(({ cards }) => cards);
+    if (motionOnly) {
+      sections.push({ group, heading: group, items, examples: [] });
+      continue;
+    }
+    if (byTask) {
+      const tasks = new Map<string, GalleryItem[][]>();
+      for (const { source, cards } of results) {
+        const task = interfaceSection(source);
+        if (!tasks.has(task)) tasks.set(task, []);
+        tasks.get(task)!.push(cards);
+      }
+      for (const [heading, icons] of tasks) {
+        sections.push({ group, heading, items: icons, examples: [] });
+      }
+      continue;
+    }
     if (sections.length && !["Brands", "Emojis", "Avatars"].includes(group)) {
       sections[sections.length - 1].items.push(...items);
       continue;
@@ -256,6 +279,14 @@ export default function IconLibrary({ collection }: { collection?: string }) {
     const sample = results.find(({ source }) => source.id === featured[group])
       ?? results.find(({ source }) => source.solidSvg || source.motionColorSvg)
       ?? results[0];
+    if (collection === "Emojis") {
+      for (const name of new Set(results.map(({ source }) => source.category))) {
+        const subset = items.filter(([icon]) => icon.category === name);
+        sections.push({ group, heading: name, items: subset,
+          examples: sections.length ? [] : variantExamples(sample.source) });
+      }
+      continue;
+    }
     sections.push({
       group,
       items,
@@ -279,7 +310,7 @@ export default function IconLibrary({ collection }: { collection?: string }) {
         {!collection && <div className="category-edges relative border-b border-[var(--app-border)]">
           <div ref={categoryBar} className="overflow-x-auto overscroll-x-contain scroll-px-8 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Icon categories">
             <div className="flex w-max min-w-full gap-1">
-              {["All", ...groups].map(group => (
+              {["All", ...categories].map(group => (
                 <button key={group} type="button" aria-pressed={category === group}
                   onClick={event => {
                     if (category !== group) haptic("select");
@@ -294,13 +325,15 @@ export default function IconLibrary({ collection }: { collection?: string }) {
             </div>
           </div>
         </div>}
+        {featuredCollections}
         <div className="sticky top-16 z-30 bg-[var(--app-bg)] py-4">
           <span className="sr-only" role="status">
             {matches.length} {matches.length === 1 ? "icon" : "icons"}
           </span>
           <div className="grid grid-cols-2 items-center gap-3 sm:grid-cols-[1fr_minmax(0,2fr)_1fr] [&>details]:justify-self-start">
-            <StyleMenu style={style} onChange={setStyle} animatedOnly={animatedOnly} onAnimatedOnly={setAnimatedOnly} />
-            <IconSearch query={query} onQueryChange={setQuery} />
+            <StyleMenu style={style} onChange={setStyle} animatedOnly={animatedOnly} onAnimatedOnly={motionOnly ? undefined : setAnimatedOnly} />
+            <IconSearch query={query} onQueryChange={setQuery}
+              placeholder={motionOnly ? "Search animated icons" : byTask ? "Search UI icons or tasks" : undefined} />
             <button type="button" aria-pressed={playAll}
               className="pix-action primary min-w-32 justify-self-end whitespace-nowrap disabled:cursor-default disabled:opacity-50"
               disabled={!playAll && !matches.some(({ cards }) => cards.some(card => card.hasMotion))}
@@ -311,9 +344,12 @@ export default function IconLibrary({ collection }: { collection?: string }) {
           </div>
           {filtered && <button className="px-1 py-1 text-caption font-medium text-black/65 underline underline-offset-4 hover:text-black" onClick={reset}>Reset</button>}
         </div>
-        {(interactive ? sections : sections.slice(0, 1)).map(({ group, items, examples }) => (
-          <Grid_icon key={`${category}-${group}-${style}-${animatedOnly}-${examples[0].id}`}
-            items={items} previewOnly={!interactive} examples={examples} playAll={playAll} previewVariant={previewVariant} />
+        {(interactive || sections[0]?.heading ? sections : sections.slice(0, 1)).map(({ group, heading, items, examples }) => (
+          <div key={`${category}-${group}-${style}-${animatedOnly}-${heading ?? ""}-${examples[0]?.id}`}>
+            {heading && <h2 className="mb-3 mt-5">{heading} · {items.length}</h2>}
+            <Grid_icon items={items} previewOnly={!interactive && (!heading || motionOnly)} examples={examples}
+              className={heading && !examples.length ? "border-t" : ""} playAll={playAll} previewVariant={previewVariant} />
+          </div>
         ))}
         {!matches.length && (
           <div className="flex flex-col items-center gap-3 border border-dashed border-black/30 px-4 py-12 text-center">

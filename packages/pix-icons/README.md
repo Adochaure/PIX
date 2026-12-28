@@ -131,7 +131,7 @@ export function Avatars() {
 }
 ```
 
-[Try the avatar editor](https://pixicons.xyz/docs#avatars) to pick colors and copy the resulting JSX.
+Select a portrait in the [avatar gallery](https://pixicons.xyz/icons/avatars), choose Mono, then adjust the ink and face colors and copy the JSX.
 
 ### Pet avatars
 

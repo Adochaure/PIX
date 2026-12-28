@@ -21,7 +21,7 @@ PIX is a collection of **592 pixel icons** and a web gallery for trying them in 
 | Find an icon and download a file | [Browse the gallery](https://pixicons.xyz/#gallery) |
 | Use PIX in React | [Install the package](#use-pix-in-react) |
 | Try each prop and see what changes | [Props by example](https://pixicons.xyz/docs#api) |
-| Pick two colors for an avatar | [Open the avatar editor](https://pixicons.xyz/docs#avatars) |
+| Pick two colors for an avatar | [Two-color avatar guide](https://pixicons.xyz/docs#avatars) |
 | Build an icon picker | [Read the registry example](https://pixicons.xyz/docs#types) |
 | Customize colors, size, and motion | [Icon props](#icon-props) |
 
@@ -121,7 +121,7 @@ For artwork with a built-in palette, omit `variant` to use the original colors. 
 
 ## Two-color avatars
 
-Set `color` for the linework and `faceColor` for the face. This example pairs purple details with a peach fill. [Try other combinations in the avatar editor](https://pixicons.xyz/docs#avatars).
+Set `color` for the linework and `faceColor` for the face. This example pairs purple details with a peach fill. [Browse the avatar gallery](https://pixicons.xyz/icons/avatars).
 
 ```jsx
 <Icon

@@ -2,7 +2,7 @@ import Navbar from "./components/Navbar";
 import IconLibrary from "./components/IconLibrary";
 import Footer from "./components/Footer";
 import CollectionLinks from "./components/CollectionLinks";
-import Hero from "./components/Hero";
+import Hero, { FeaturedSets } from "./components/Hero";
 import PageSchema from "./components/PageSchema";
 import QuickAnswers from "./components/QuickAnswers";
 import { home, pageMetadata } from "./site";
@@ -15,7 +15,7 @@ export default function Home() {
       <PageSchema page={home} />
       <Navbar />
       <Hero />
-      <IconLibrary />
+      <IconLibrary featuredCollections={<FeaturedSets />} />
       <CollectionLinks />
       <QuickAnswers />
       <Footer />

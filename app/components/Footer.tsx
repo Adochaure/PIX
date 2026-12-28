@@ -55,7 +55,7 @@ export default function Footer() {
             </p>
           </div>
         </div>
-        <nav aria-label="Footer links" className="order-1 flex max-w-full shrink-0 justify-center max-lg:basis-full max-lg:[&>*]:w-[min(4rem,16.666vw)] lg:order-none">
+        <nav aria-label="Footer links" className="order-1 flex max-w-full shrink-0 justify-center max-lg:basis-full max-lg:[&>*]:w-[min(4rem,16.666%)] lg:order-none">
           <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center border border-r-0 border-[var(--app-border)] lg:hidden"><Icon name="planet-neptune" animated={false} className="size-6" /></span>
           <Link href="/docs#license" className={`${boxClass} border-l text-xs max-[360px]:text-[11px] lg:text-sm`}>License</Link>
           <Link href="/docs" className={`${boxClass} border-l-0 border-t lg:border-t-0 text-xs lg:text-sm`}>Docs</Link>

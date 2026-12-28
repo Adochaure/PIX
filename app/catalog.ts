@@ -1,6 +1,6 @@
 import { iconRegistry } from "pix-icons-lib";
 import { z } from "zod";
-import { matchesWords, normalize } from "./search";
+import { hasAnimation, matchesWords, normalize } from "./search";
 import { collections, origin } from "./site";
 
 export const searchInput = z.strictObject({
@@ -32,7 +32,7 @@ export function searchIcons({ q = "", group, animated, limit, offset }: z.output
   const words = term.split(/ +/).filter(Boolean);
   const hits = iconRegistry.filter(item => {
     if (group && group !== item.group?.toLowerCase()) return false;
-    if (animated !== undefined && animated !== Boolean(item.motionSvg || item.motionSolidSvg || item.motionColorSvg)) return false;
+    if (animated !== undefined && animated !== hasAnimation(item)) return false;
     if (term === "c" && (!group || group === "brands")) return item.id === "c";
     return !words.length || matchesWords(item, words);
   });
@@ -43,7 +43,7 @@ export function searchIcons({ q = "", group, animated, limit, offset }: z.output
       id: item.id, label: item.label ?? item.id, category: item.category ?? "",
       group: item.group!.toLowerCase(),
       collectionUrl: `${origin}/icons/${item.group!.toLowerCase()}`,
-      animated: Boolean(item.motionSvg || item.motionSolidSvg || item.motionColorSvg),
+      animated: hasAnimation(item),
       styles: ["mono", ...item.solidSvg ? ["outline", "solid"] as const : [], ...item.colorSvg ? ["color"] as const : []],
     })),
   };

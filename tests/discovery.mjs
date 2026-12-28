@@ -14,11 +14,64 @@ async function read(path, type) {
 const index = await read("/llms.txt", "text/plain");
 const full = await read("/llms-full.txt", "text/plain");
 const home = await read("/", "text/html");
-assert.match(home, /<title>Pixel Icon Library \| PIX<\/title>/);
+assert.match(home, /<title>Free Pixel Art Icons for React, SVG, PNG &amp; GIF \| PIX<\/title>/);
 assert.ok(Buffer.byteLength(home) < 250000, "Check the server-rendered gallery size");
 const sitemap = await read("/sitemap.xml", "application/xml");
 const pages = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 assert.ok(pages.includes("/") && pages.includes("/docs"));
+assert.equal(new Set(pages).size, 15);
+const motionPath = "/collections/animated-pixel-icons";
+assert.ok(pages.includes(motionPath));
+const motionPage = await read(motionPath, "text/html");
+const motionDoc = await read(motionPath + "/index.md", "text/markdown");
+const animated = await read("/api/icons?animated=true&limit=1", "application/json");
+assert.equal(new Set([...motionDoc.matchAll(/`([\w-]+)`/g)].map(m => m[1])).size, animated.total);
+assert.ok(motionPage.includes("Search animated icons") && !motionPage.includes("Animated only"));
+assert.ok(motionPage.includes('href="/icons/interface"'));
+const uiPage = await read("/icons/interface", "text/html");
+const uiDoc = await read("/icons/interface/index.md", "text/markdown");
+assert.ok(uiPage.includes('href="' + motionPath + '"'));
+for (const heading of ["Navigation and menus", "Form controls and filters", "Status and feedback"]) {
+  assert.ok(uiPage.includes(">" + heading) && uiDoc.includes("### " + heading), heading);
+}
+assert.ok(uiDoc.split("### Navigation and menus")[1].split("###")[0].includes("`arrow-left`"));
+assert.ok(!pages.includes("/icons/heart"));
+assert.doesNotMatch(home + index + full, /\/icons\/heart|avatar editor/i);
+const avatarPage = await read("/icons/avatars", "text/html");
+assert.doesNotMatch(avatarPage, /Export avatar|Customize a portrait/);
+for (const [slug, count] of [["pixel-arrows", 9], ["pixel-skulls", 12], ["pixel-planets", 17], ["pixel-animals", 19]]) {
+  const path = "/collections/" + slug;
+  assert.ok(pages.includes(path));
+  const html = await read(path, "text/html");
+  assert.equal((html.match(/data-set-item=/g) ?? []).length, count);
+  assert.doesNotMatch(html, /Chat preview|Choose a planet|Preview rotation/);
+  if (slug === "pixel-animals") assert.doesNotMatch(html, /Waving calico cat|Stunned penguin/);
+  if (slug === "pixel-skulls") assert.doesNotMatch(html, /skeleton king with a diamond tattoo/);
+  if (slug === "pixel-planets" || slug === "pixel-animals") {
+    assert.ok(avatarPage.includes(path));
+    const markdown = await read(path + "/index.md", "text/markdown");
+    for (const [, id] of html.matchAll(/data-set-item="([^"]+)"/g)) {
+      assert.ok(markdown.includes(path + "#" + id), id);
+      const asset = await fetch(base + "/examples/" + id + ".png");
+      assert.equal(asset.status, 200, id);
+      assert.equal(asset.headers.get("content-type"), "image/png");
+    }
+  }
+  assert.ok(html.includes('rel="canonical" href="https://www.pixicons.xyz' + path + '"'));
+}
+const emojiPage = await read("/icons/emojis", "text/html");
+assert.match(emojiPage, /Smileys/);
+assert.match(emojiPage, /Hand signs/);
+assert.match(emojiPage, /128 × 128/);
+for (const [file, bytes] of [["emoji-joy.gif", 23634], ["hand-peace.png", 848]]) {
+  const response = await fetch(base + "/examples/" + file);
+  const data = Buffer.from(await response.arrayBuffer());
+  assert.equal(response.status, 200);
+  assert.equal(data.length, bytes);
+  assert.ok(emojiPage.includes(bytes.toLocaleString("en-US") + "<!-- --> bytes") || emojiPage.includes(bytes.toLocaleString("en-US") + " bytes"));
+  const size = file.endsWith("gif") ? [data.readUInt16LE(6), data.readUInt16LE(8)] : [data.readUInt32BE(16), data.readUInt32BE(20)];
+  assert.deepEqual(size, [128, 128]);
+}
 for (const path of pages) {
   assert.ok(home.includes('href="' + path + '"'), "Missing homepage link " + path);
   const html = await read(path, "text/html");
