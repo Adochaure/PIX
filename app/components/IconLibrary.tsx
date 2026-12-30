@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon, iconRegistry, selectArtwork, type IconGifGridItem, type IconName, type IconVariant } from "pix-icons-lib";
-import { aliases, hasAnimation, interfaceSection, matchesWords, normalize } from "../search";
+import { aliases, hasAnimation, interfaceSection, normalize, searchItems } from "../search";
 import Grid_icon, { type GalleryItem } from "./Grid_icon";
 import IconSearch from "./IconSearch";
 import { haptic } from "./haptics";
@@ -181,9 +181,8 @@ function variantExamples(item: IconGifGridItem) {
 
 const subscribe = () => () => {};
 
-export default function IconLibrary({ collection, featuredCollections, motionOnly = false }: {
+export default function IconLibrary({ collection, motionOnly = false }: {
   collection?: string;
-  featuredCollections?: ReactNode;
   motionOnly?: boolean;
 }) {
   // Render the same preview on the server and during hydration. The full registry
@@ -219,16 +218,14 @@ export default function IconLibrary({ collection, featuredCollections, motionOnl
     };
   }, []);
   const term = normalize(query);
-  const words = term.split(/ +/).filter(Boolean);
   const matches: { source: IconGifGridItem; cards: GalleryItem[] }[] = [];
 
-  for (const item of iconRegistry) {
+  for (const item of searchItems(iconRegistry, term)) {
     if (category !== "All" && category !== item.group) continue;
     if ((style === "Outline" || style === "Solid") && !item.solidSvg) continue;
     if (style === "Color" && !item.colorSvg) continue;
     const alias = aliases.get(item.id);
     const aliasMatch = !!term && alias?.includes(term) && !normalize(item.id).includes(term);
-    if (words.length && !matchesWords(item, words)) continue;
 
     let variants: IconVariant[];
     if (style === "All styles") {
@@ -252,7 +249,11 @@ export default function IconLibrary({ collection, featuredCollections, motionOnl
   }
 
   const sections: { group: string; heading?: string; items: GalleryItem[][]; examples: GalleryItem[] }[] = [];
-  for (const group of categories) {
+  if (term && matches.length) {
+    // Keep relevance order across collections and avoid re-packing pairs of variants.
+    sections.push({ group: "Search", items: matches.flatMap(({ cards }) => cards.map(card => [card])), examples: [] });
+  }
+  for (const group of term ? [] : categories) {
     const results = matches.filter(({ source }) => (source.group ?? "Other") === group);
     if (!results.length) continue;
     const items = results.map(({ cards }) => cards);
@@ -325,7 +326,6 @@ export default function IconLibrary({ collection, featuredCollections, motionOnl
             </div>
           </div>
         </div>}
-        {featuredCollections}
         <div className="sticky top-16 z-30 bg-[var(--app-bg)] py-4">
           <span className="sr-only" role="status">
             {matches.length} {matches.length === 1 ? "icon" : "icons"}

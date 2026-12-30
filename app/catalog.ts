@@ -1,10 +1,10 @@
 import { iconRegistry } from "pix-icons-lib";
 import { z } from "zod";
-import { hasAnimation, matchesWords, normalize } from "./search";
+import { hasAnimation, normalize, searchItems } from "./search";
 import { collections, origin } from "./site";
 
 export const searchInput = z.strictObject({
-  q: z.string().max(120).optional().describe("Words in the icon name, label, group or category."),
+  q: z.string().max(120).optional().describe("Icon names, related terms, groups or categories. Common typos are supported."),
   group: z.enum(collections.map(page => page.slug)).optional().describe("Collection slug."),
   animated: z.boolean().optional().describe("Filter by availability of motion in any style."),
   limit: z.int().min(1).max(100).default(20),
@@ -29,12 +29,11 @@ export const searchTool = {
 
 export function searchIcons({ q = "", group, animated, limit, offset }: z.output<typeof searchInput>): z.output<typeof searchOutput> {
   const term = normalize(q);
-  const words = term.split(/ +/).filter(Boolean);
-  const hits = iconRegistry.filter(item => {
+  const hits = searchItems(iconRegistry, term).filter(item => {
     if (group && group !== item.group?.toLowerCase()) return false;
     if (animated !== undefined && animated !== hasAnimation(item)) return false;
     if (term === "c" && (!group || group === "brands")) return item.id === "c";
-    return !words.length || matchesWords(item, words);
+    return true;
   });
 
   return {

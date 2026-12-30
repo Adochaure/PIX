@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Icon, iconRegistry } from "pix-icons-lib";
 import { IconModal, type GalleryItem } from "../../components/Grid_icon";
 import { galleryItem } from "../../components/IconLibrary";
-import { matchesWords, normalize } from "../../search";
+import { searchItems } from "../../search";
 
 const slides = [
   { name: "sun", label: "Morning", color: "#b46900" },
@@ -57,8 +57,7 @@ export default function SetGallery({ ids, slug, preview }: { ids: string[]; slug
   const [tinted, setTinted] = useState(false);
   const [query, setQuery] = useState("");
   const items = iconRegistry.filter(icon => ids.includes(icon.id));
-  const words = normalize(query).split(/ +/).filter(Boolean).map(word => word.length > 3 ? word.replace(/s$/, "") : word);
-  const matches = words.length ? items.filter(icon => matchesWords(icon, words)) : items;
+  const matches = searchItems(items, query);
   const groups = animals ? [
     { id: "pets", title: "Pets", icons: matches.filter(icon => icon.category === "Pets") },
     { id: "reactions", title: "Animal reactions", icons: matches.filter(icon => icon.category === "Animal Reactions") },

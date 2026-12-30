@@ -2,6 +2,7 @@ import Image from "next/image";
 import { logo } from "../site";
 import { Icon } from "pix-icons-lib";
 import Link from "next/link";
+import PeerlistBadge from "./PeerlistBadge";
 
 const socialLinks = [
   { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/adochaure1", icon: "buy-me-a-coffee" as const },
@@ -24,6 +25,7 @@ export function UsefulShelfBadge() {
         alt="Featured on UsefulShelf"
         width={248}
         height={66}
+        className="w-36 sm:h-12 sm:w-auto"
       />
     </a>
   );
@@ -32,8 +34,35 @@ export function UsefulShelfBadge() {
 export default function Footer() {
   return (
     <footer className="mt-auto border-t-1 border-[var(--app-border)] bg-[var(--app-bg)] font-display text-black">
-      <div className="flex justify-center border-b border-[var(--app-border)] py-3">
+      <div className="grid grid-cols-[repeat(2,9rem)] items-center justify-center justify-items-center gap-2 border-b border-[var(--app-border)] p-2 sm:flex sm:flex-wrap sm:gap-x-4 sm:p-3 max-sm:[&>a]:flex max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center">
         <UsefulShelfBadge />
+        <a href="https://peerlist.io/adityachaure/project/pix--pixel-icon-library" target="_blank" rel="noreferrer">
+          <PeerlistBadge />
+        </a>
+        <a href="https://marketingdb.live" target="_blank" rel="noopener">
+          <Image
+            unoptimized
+            src="https://marketingdb.live/badge.svg"
+            alt="Launched on MarketingDB"
+            width={190}
+            height={44}
+            className="w-32 sm:h-12 sm:w-auto"
+          />
+        </a>
+        <a
+          href="https://www.producthunt.com/products/pix-6?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-pix-29802776-77f9-4151-9ea5-01a64be7fbd8"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image
+            unoptimized
+            src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1391290&theme=light&t=1798620460854"
+            alt="PIX - Free Pixel Art Icons for React, SVG, PNG &amp; GIF | Product Hunt"
+            width={250}
+            height={54}
+            className="w-36 sm:h-12 sm:w-auto"
+          />
+        </a>
       </div>
       <div className="flex flex-wrap items-stretch justify-center border-b border-[var(--app-border)] lg:flex-nowrap lg:justify-start">
         <Link href="/" aria-label="PIX home" className={`${boxClass} relative footer-logo`}>

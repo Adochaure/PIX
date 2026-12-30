@@ -15,8 +15,9 @@ export default function Home() {
       <PageSchema page={home} />
       <Navbar />
       <Hero />
-      <IconLibrary featuredCollections={<FeaturedSets />} />
+      <IconLibrary />
       <CollectionLinks />
+      <FeaturedSets />
       <QuickAnswers />
       <Footer />
     </div>

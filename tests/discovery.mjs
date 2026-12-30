@@ -122,6 +122,22 @@ assert.ok(pets.icons.every(icon => icon.category === "Pets" && icon.styles.inclu
 const animals = await read("/api/icons?q=animals&group=avatars&limit=100", "application/json");
 assert.ok(pets.icons.every(pet => animals.icons.some(icon => icon.id === pet.id)));
 
+async function searchIds(query) {
+  const result = await read("/api/icons?q=" + query, "application/json");
+  return result.icons.map(icon => icon.id);
+}
+assert.equal((await searchIds("github"))[0], "github");
+assert.equal((await searchIds("serach"))[0], "search");
+assert.equal((await searchIds("setings"))[0], "settings");
+assert.equal((await searchIds("left+arow"))[0], "arrow-left");
+assert.equal((await searchIds("delete+icon"))[0], "trash");
+assert.ok((await searchIds("love")).includes("heart"));
+assert.deepEqual(await searchIds("puppies&group=avatars&limit=1&offset=1"), ["avatar-pet-corgi"]);
+assert.deepEqual(await searchIds("puppies&group=brands"), []);
+assert.ok(!(await searchIds("cat")).includes("map"));
+assert.deepEqual(await searchIds("c"), ["c"]);
+assert.deepEqual(await searchIds("zzzzzzzz"), []);
+
 const endpoint = new URL(new URL(manifest.url).pathname, base);
 assert.equal((await fetch(endpoint)).status, 405);
 assert.equal((await fetch(endpoint, { method: "POST", headers: { Origin: "https://other.invalid" } })).status, 403);

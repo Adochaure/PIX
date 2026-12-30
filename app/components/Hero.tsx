@@ -28,7 +28,7 @@ export function FeaturedSets() {
     ...featuredSets,
   ];
   return (
-    <nav aria-label="Featured collections" className="grid grid-cols-5 bg-[var(--app-border)] gap-px border-b border-[var(--app-border)]">
+    <nav aria-label="Featured collections" className="grid grid-cols-5 bg-[var(--app-border)] gap-px border-t border-[var(--app-border)]">
       {links.map(({ path, preview, label, count }) => (
         <FeaturedLink key={path} path={path} preview={preview} label={label} count={count} />
       ))}
