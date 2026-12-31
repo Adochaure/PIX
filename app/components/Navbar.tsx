@@ -27,7 +27,7 @@ async function getStarCount(): Promise<number> {
   }
 }
 
-export default async function Navbar({ path = "/" }: { path?: "/" | "/docs" }) {
+export default async function Navbar({ path = "/" }: { path?: string }) {
   const stars = await getStarCount();
   const label = `Star PIX on GitHub (${stars} ${stars === 1 ? "star" : "stars"})`;
   const count = new Intl.NumberFormat("en", { notation: "compact" }).format(stars);

@@ -40,6 +40,11 @@ export default function RootLayout({
     <html lang="en" className={`${GeistSans.variable} ${GeistPixelSquare.variable}`}>
       <head>
         <link rel="describedby" href="/llms.txt" type="text/plain" />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6070313408200403"
+          crossOrigin="anonymous"
+        />
       </head>
       <body id="top" className="font-sans text-base leading-relaxed">
         <InteractiveMain>{children}</InteractiveMain>

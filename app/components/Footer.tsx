@@ -96,6 +96,12 @@ export default function Footer() {
         </nav>
       </div>
       
+      <nav aria-label="Site information" className="flex flex-wrap justify-center gap-x-6 px-4 font-sans text-sm [&>a]:py-3 [&>a:hover]:underline">
+        <Link href="/about">About PIX</Link>
+        <Link href="/contact">Contact</Link>
+        <Link href="/privacy-policy">Privacy Policy</Link>
+        <Link href="/terms">Terms of Use</Link>
+      </nav>
     </footer>
   );
 }
