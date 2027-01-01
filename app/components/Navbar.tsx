@@ -5,7 +5,6 @@ import { Icon } from "pix-icons-lib";
 
 const socialLinks = [
   { label: "Buy Me a Coffee", href: "https://buymeacoffee.com/adochaure1", icon: "buy-me-a-coffee" as const },
-  { label: "npm", href: "https://www.npmjs.com/package/pix-icons-lib", icon: "npm-square" as const },
 ];
 
 // Verified via GitHub CLI while PIX was private. Anonymous requests return 404.
@@ -56,10 +55,15 @@ export default async function Navbar({ path = "/" }: { path?: string }) {
           {socialLinks.map(({ label, href, icon }) => (
             <a key={label} href={href} target="_blank" rel="noreferrer"
               aria-label={label} title={label}
-              className={`${icon === "npm-square" ? "hidden lg:flex" : "flex"} size-9 items-center justify-center hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] sm:size-8`}>
+              className="hidden size-8 items-center justify-center hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] lg:flex">
               <Icon name={icon} animated={false} className="size-6 sm:size-5" />
             </a>
           ))}
+          <a href="https://www.npmjs.com/package/pix-icons-lib" target="_blank" rel="noreferrer"
+            aria-label="npm"
+            className="flex size-9 items-center justify-center hover:bg-[var(--accent)] focus-visible:bg-[var(--accent)] sm:size-8">
+            <Icon name="npm-square" animated={false} className="size-6 sm:size-5" />
+          </a>
           <a href="https://github.com/Adochaure/PIX" target="_blank" rel="noreferrer"
             aria-label={label} title={label}
             className="group grid h-9 grid-flow-col items-center gap-1 border-2 border-[var(--ink)] bg-white px-1 font-display text-sm leading-none shadow-[3px_3px_0_var(--ink)] sm:ml-1 sm:gap-2 sm:px-3 sm:text-base">

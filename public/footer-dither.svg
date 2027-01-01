@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="18" shape-rendering="crispEdges">
+  <g fill="#b4ee6c">
+    <path d="M12 0h6v6h-6z"/>
+    <path d="M6 6h6v6H6z M18 6h6v6h-6z M30 6h6v6h-6z M42 6h6v6h-6z"/>
+    <path d="M0 12h6v6H0z M12 12h18v6H12z M36 12h12v6H36z"/>
+  </g>
+</svg>
